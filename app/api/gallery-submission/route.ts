@@ -262,7 +262,8 @@ export async function POST(req: Request) {
   } catch (error: any) {
     console.error("[gallery-submission] API route error:", error);
     return NextResponse.json(
-      { error: error.message || "Internal Server Error" },
+      // Never echo AWS errors to the public: they name the account and IAM user.
+      { error: "Something went wrong. Please try again." },
       { status: 500 }
     );
   }

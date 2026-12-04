@@ -1,3 +1,4 @@
+import "server-only";
 import { SESClient, SendRawEmailCommand } from '@aws-sdk/client-ses';
 import {
   MAX_ATTACHMENT_SIZE_BYTES,

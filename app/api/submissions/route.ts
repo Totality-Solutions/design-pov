@@ -159,6 +159,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, data }, { status: 200 });
   } catch (error: any) {
     console.error('[submissions] API route error:', error);
-    return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
+    // Never echo AWS errors to the public: they name the account and IAM user.
+    return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });
   }
 }

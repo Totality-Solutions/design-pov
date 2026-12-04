@@ -114,7 +114,8 @@ export async function POST(req: Request) {
     // 4. Any AWS SES credentials or sandbox identity validation issues will end up here cleanly
     console.error('[careers] Critical processing failure:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to dispatch notification email.' },
+      // Never echo AWS errors to the public: they name the account and IAM user.
+      { error: 'Failed to dispatch notification email.' },
       { status: 500 }
     );
   }

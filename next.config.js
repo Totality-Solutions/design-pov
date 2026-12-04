@@ -18,7 +18,9 @@ const nextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: "https", hostname: "cdn.sanity.io" },
-      { protocol: "https", hostname: "placehold.co" },
+      // PNG only (404 page logos): placehold.co serves SVG by default, and the
+      // optimizer must never be pointed at attacker-chosen SVGs.
+      { protocol: "https", hostname: "placehold.co", pathname: "/**/png" },
       { protocol: "https", hostname: "img.youtube.com" },
       { protocol: "https", hostname: "d1qlyda1dsr5ui.cloudfront.net" },
     ],

@@ -40,18 +40,14 @@ export default function PopupForm({ isOpen, onClose }: PopupFormProps) {
     setIsLoading(true);
 
     try {
-      await fetch("/api/submissions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "popup",
-          category: "Show Deck Download",
-          name,
-          email,
-          contact: phone,
-          fileName: null,
-        }),
-      });
+      // /api/submissions reads multipart form data, like the other forms.
+      const formData = new FormData();
+      formData.append("type", "popup");
+      formData.append("category", "Show Deck Download");
+      formData.append("name", name);
+      formData.append("email", email);
+      formData.append("contact", phone);
+      await fetch("/api/submissions", { method: "POST", body: formData });
     } catch {
       // Proceed to download even if API fails
     } finally {

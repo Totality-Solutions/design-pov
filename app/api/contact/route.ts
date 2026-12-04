@@ -173,6 +173,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true });
   } catch (err: any) {
     console.error("[contact] SES error:", err);
-    return NextResponse.json({ error: err.message || "Failed to send message." }, { status: 500 });
+    // Never echo AWS errors to the public: they name the account and IAM user.
+    return NextResponse.json({ error: "Failed to send message." }, { status: 500 });
   }
 }
