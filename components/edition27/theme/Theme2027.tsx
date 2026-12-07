@@ -483,7 +483,9 @@ function MobileVisuals() {
           aria-hidden
           className="self-center mt-6 shrink-0 w-0 h-0 border-x-[12px] border-x-transparent border-t-[14px] border-t-black"
         />
-        <div className="flex-1 min-h-0 px-6 md:px-10 mt-4" aria-live="polite">
+        {/* pb: the paragraph box stops well above the bottom of the screen,
+            leaving clear space under the text; longer text scrolls inside. */}
+        <div className="flex-1 min-h-0 px-6 md:px-10 mt-4 pb-[7.5dvh]" aria-live="polite">
           <AnimatePresence mode="wait">
             <motion.div
               key={active}
