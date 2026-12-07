@@ -31,7 +31,7 @@ function Hero() {
   return (
     // Below lg the header is fixed over the page; on lg it starts in the flow.
     <section className="px-6 md:px-10 pt-24 lg:pt-8">
-      <div className="relative w-full overflow-hidden aspect-[4/5] md:aspect-[16/8] lg:aspect-[7/2] bg-neutral-400">
+      <div className="relative w-full overflow-hidden aspect-[4/3] md:aspect-[16/8] lg:aspect-[3000/892] bg-neutral-400">
         <Image
           src={THEME_2027.heroImage}
           alt="The Middle Ground — Design POV theme 2027"
@@ -40,14 +40,14 @@ function Hero() {
           sizes="100vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-black/15" />
+        {/* <div className="absolute inset-0 bg-black/15" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6">
           <p className="uppercase text-xs md:text-sm tracking-[0.8em] mb-3 md:mb-4 pl-[0.8em]">
             {THEME_2027.eyebrow}
           </p>
           <h1 className="font-semibold text-4xl md:text-6xl lg:text-7xl leading-tight">{THEME_2027.title}</h1>
-          <p className="text-lg md:text-2xl lg:text-3xl mt-1 md:mt-2">{THEME_2027.subtitle}</p>
-        </div>
+          <p className="text-base md:text-2xl lg:text-3xl mt-1 md:mt-2">{THEME_2027.subtitle}</p>
+        </div> */}
       </div>
     </section>
   );

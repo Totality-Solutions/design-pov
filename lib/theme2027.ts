@@ -8,8 +8,7 @@ export const THEME_2027 = {
   eyebrow: "Theme 2027",
   title: "The Middle Ground:",
   subtitle: "The Art and Beauty of the In-Between",
-  // TODO: swap in the vase-and-rock hero once it is uploaded.
-  heroImage: img("05-bombay-sapphire.webp"),
+  heroImage: img("00-hero-banner.webp"), // 3000×892
   intro: [
     "Think of the places in a building you remember longest. You don’t think of the grand rooms. They’re the verandah where you waited for the rain to ease, the landing where two staircases meet, or the doorway where a conversation happened. Spaces like these never belonged fully to one idea, and that’s why they stayed with you.",
     "To honour the non-binary nature of design and architecture, Design POV ‘27’s theme is Middle Ground.",
