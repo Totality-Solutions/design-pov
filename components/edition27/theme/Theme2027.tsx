@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "@/components/common/SmartImage";
 import { THEME_2027, THEME_2027_VISUALS as VISUALS, type ThemeVisual } from "@/lib/theme2027";
@@ -95,14 +95,21 @@ function ThemeHeading({ scroll = false, className = "" }: { scroll?: boolean; cl
   );
 }
 
-// Mobile strip: images share a top line and vary in height instead.
+// Mobile strip: images share a top line and vary in height instead, as a share
+// of the strip's height (the --strip CSS variable).
 function visualHeight(v: ThemeVisual, i: number) {
-  if (v.aspect < 1) return i % 2 ? "88%" : "100%";
-  return i % 2 ? "62%" : "50%";
+  if (v.aspect < 1) return i % 2 ? 0.88 : 1;
+  return i % 2 ? 0.62 : 0.5;
 }
 
 function VisualImage({ v, i, axis = "y" }: { v: ThemeVisual; i: number; axis?: Axis }) {
-  const size = axis === "y" ? { width: visualWidth(v, i) } : { height: visualHeight(v, i) };
+  // Row images get both sides explicitly: iOS Safari doesn't count the width
+  // of a flex item sized by percentage height + aspect-ratio, so images overlap.
+  const h = visualHeight(v, i);
+  const size =
+    axis === "y"
+      ? { width: visualWidth(v, i) }
+      : { height: `calc(var(--strip) * ${h})`, width: `calc(var(--strip) * ${h * v.aspect})` };
   return (
     <div className="relative overflow-hidden bg-neutral-200 shrink-0" style={{ ...size, aspectRatio: v.aspect }}>
       <Image src={v.src} alt={`${v.title}, ${v.credit}`} fill sizes="(min-width: 1024px) 340px, 60vw" className="object-cover" />
@@ -119,6 +126,7 @@ const InfiniteColumn = memo(function InfiniteColumn({
   onActive,
   focusRef,
   touchRef,
+  pinGap,
   axis = "y",
   className = "",
 }: {
@@ -131,6 +139,12 @@ const InfiniteColumn = memo(function InfiniteColumn({
    * their own text first.
    */
   touchRef?: React.RefObject<HTMLElement | null>;
+  /**
+   * How far the page still has to scroll before the section is in place (0
+   * once it is). A swipe up scrolls the page that far first, then the rest of
+   * the same swipe moves the images.
+   */
+  pinGap?: () => number;
   axis?: Axis;
   className?: string;
 }) {
@@ -139,6 +153,8 @@ const InfiniteColumn = memo(function InfiniteColumn({
   const firstSetRef = useRef<HTMLDivElement>(null);
   const onActiveRef = useRef(onActive);
   onActiveRef.current = onActive;
+  const pinGapRef = useRef(pinGap);
+  pinGapRef.current = pinGap;
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -208,8 +224,13 @@ const InfiniteColumn = memo(function InfiniteColumn({
       const { clientX: x, clientY: y } = e.touches[0];
       const dx = touchX - x;
       const dy = touchY - y;
+      const gap = pinGapRef.current?.() ?? 0;
       if (mode === null) {
-        if (fromColumn) {
+        if (gap > 0) {
+          // Section not in place yet: up carries the page to it (below),
+          // down scrolls the page back as usual.
+          mode = dy > 0 ? "column" : "native";
+        } else if (fromColumn) {
           mode = "column";
         } else {
           const box = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-scroll-box]") : null;
@@ -221,7 +242,13 @@ const InfiniteColumn = memo(function InfiniteColumn({
       if (mode === "native") return;
       e.preventDefault();
       // A row follows the stronger of the two directions.
-      input(axis === "x" && Math.abs(dx) > Math.abs(dy) ? dx : dy);
+      let delta = axis === "x" && Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (gap > 0 && delta > 0) {
+        const page = Math.min(delta, gap);
+        window.scrollBy(0, page);
+        delta -= page;
+      }
+      if (delta) input(delta);
       touchX = x;
       touchY = y;
     };
@@ -462,13 +489,24 @@ function MobileVisuals() {
   const sectionRef = useRef<HTMLElement>(null);
   const arrowRef = useRef<HTMLSpanElement>(null);
   const headerHeight = usePageStopsAt(sectionRef, "(max-width: 1023.98px)");
+  // In place once its top has reached the bottom of the fixed header.
+  const pinGap = useCallback(() => {
+    const top = sectionRef.current?.getBoundingClientRect().top ?? 0;
+    const gap = top - (document.querySelector("header")?.offsetHeight ?? 0);
+    return gap > 1 ? gap : 0;
+  }, []);
 
   return (
     <div className="lg:hidden">
       <ThemeHeading className="px-6 md:px-10 pt-12 pb-4" />
       <section
         ref={sectionRef}
-        style={{ height: `calc(100dvh - ${headerHeight}px)` }}
+        style={
+          {
+            height: `calc(100dvh - ${headerHeight}px)`,
+            "--strip": `calc((100dvh - ${headerHeight}px) * 0.36)`,
+          } as React.CSSProperties
+        }
         className="flex flex-col pt-6"
       >
         <InfiniteColumn
@@ -476,7 +514,8 @@ function MobileVisuals() {
           onActive={setActive}
           focusRef={arrowRef}
           touchRef={sectionRef}
-          className="h-[38%]! shrink-0"
+          pinGap={pinGap}
+          className="h-(--strip)! shrink-0"
         />
         <span
           ref={arrowRef}
