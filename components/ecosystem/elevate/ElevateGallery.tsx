@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import Image from "@/components/common/SmartImage";
 
 import { Container } from "@/components/common/Container";
@@ -8,6 +8,36 @@ import Section from "@/components/common/Section";
 import { DEFAULT_ELEVATE } from "@/lib/elevateContent";
 
 const DEFAULTS = DEFAULT_ELEVATE.gallery;
+
+// "@handle" in the story text becomes a link to that Instagram profile, so
+// handles typed in CMS → Elevate link up on their own. Instagram handles are
+// letters, digits, "." and "_" (a trailing "." is punctuation, not handle).
+const HANDLE = /@([A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?)/g;
+
+function linkHandles(text: string) {
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(HANDLE)) {
+    const at = m.index ?? 0;
+    // Skip e-mail addresses (a letter or digit right before the "@").
+    if (at > 0 && /[A-Za-z0-9]/.test(text[at - 1])) continue;
+    parts.push(text.slice(last, at));
+    parts.push(
+      <a
+        key={at}
+        href={`https://www.instagram.com/${m[1]}/`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline underline-offset-2 hover:opacity-70 transition-opacity"
+      >
+        {m[0]}
+      </a>
+    );
+    last = at + m[0].length;
+  }
+  parts.push(text.slice(last));
+  return parts;
+}
 
 export default function ElevateGallery({
   heading = DEFAULTS.heading,
@@ -165,7 +195,7 @@ export default function ElevateGallery({
                 </div>
                 <div className="">
                   <p className="text-[15px] font-light leading-[1.3] text-black max-w-[450px] 2xl:pr-0 lg:pr-8 whitespace-pre-line animate-[rtlIn_0.58s_cubic-bezier(0.16,1,0.3,1)_both]">
-                    {body}
+                    {linkHandles(body)}
                   </p>
                 </div>
 
