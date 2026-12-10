@@ -4,8 +4,8 @@ import { cdn } from "@/lib/cdn";
 import React, { useRef, useState, useEffect } from "react";
 import {
   motion,
+  useAnimationFrame,
   useMotionValue,
-  useSpring,
   useTransform,
 } from "framer-motion";
 import { ArrowUpRight, MapPin } from "lucide-react";
@@ -352,42 +352,74 @@ const Footer = () => {
   );
 };
 
+// How quickly the flares catch up with the cursor, per second: ~4 settles in
+// about a second — soft, but still clearly following the hand.
+const FLARE_FOLLOW = 4;
+
 const MagneticFollowFlare = ({ index, mouseX, imageSrc, colWidth, baseFlareWidth, isPastHalfway, parentWidth }: any) => {
   const responsiveScale = Math.max(0.7, Math.min(parentWidth / 1600, 1));
   const finalWidth = Math.max(800, Math.min(baseFlareWidth * (parentWidth / 1600), baseFlareWidth));
   const baseCenter = colWidth / 2 - finalWidth / 2;
-  const offsets = isPastHalfway ? [120, 80, 40, 0] : [0, -40, -80, -120];
-  const startingOffset = (offsets[index] || 0) * responsiveScale;
-  const movementRange = 100 * responsiveScale;
+  // Each flare's offset on the left half and on the right half. It used to
+  // jump from one to the other at the halfway line; now it blends across the
+  // width along with the cursor.
+  const leftOffset = ([0, -40, -80, -120][index] || 0) * responsiveScale;
+  const rightOffset = ([120, 80, 40, 0][index] || 0) * responsiveScale;
+  const movementRange = 140 * responsiveScale;
 
+  // Follows the cursor evenly across the whole footer, left edge to right
+  // edge (it used to move only while the cursor was in the middle fifth).
   const rawX = useTransform(
     mouseX,
-    [0, parentWidth * 0.4, parentWidth * 0.5, parentWidth * 0.6, parentWidth],
-    [
-      baseCenter + startingOffset - movementRange,
-      baseCenter + startingOffset - movementRange,
-      baseCenter + startingOffset,
-      baseCenter + startingOffset + movementRange,
-      baseCenter + startingOffset + movementRange,
-    ]
+    [0, parentWidth],
+    [baseCenter + leftOffset - movementRange, baseCenter + rightOffset + movementRange],
+    { clamp: true }
   );
 
-  const smoothFlareX = useSpring(rawX, { stiffness: 80, damping: 20 });
+  // Soft follow: each frame the flare closes part of the gap to the cursor
+  // position, scaled by the frame's real duration. Unlike a spring, this
+  // can't overshoot or swing, however unevenly frames or mouse events arrive.
+  const smoothFlareX = useMotionValue(rawX.get());
+  useAnimationFrame((_, delta) => {
+    const target = rawX.get();
+    const current = smoothFlareX.get();
+    const gap = target - current;
+    if (Math.abs(gap) < 0.1) {
+      if (gap !== 0) smoothFlareX.set(target);
+      return;
+    }
+    const dt = Math.min(delta, 100) / 1000;
+    smoothFlareX.set(current + gap * (1 - Math.exp(-FLARE_FOLLOW * dt)));
+  });
+
+  // Blend modes can't animate, so switching darken → screen at the halfway
+  // line used to snap. Instead both versions are drawn and crossfaded.
+  const fade = { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const };
 
   return (
     <motion.div
       className="absolute h-full flex items-center justify-center"
+      // `left`, not a transform: a transform would isolate the images, and
+      // their blend modes must mix with the footer behind them.
       style={{ width: `${finalWidth}px`, left: smoothFlareX, top: 0 }}
     >
       <motion.img
         src={imageSrc}
+        alt=""
+        aria-hidden
+        style={{ mixBlendMode: "darken", filter: "blur(2px)" }}
+        initial={false}
+        animate={{ opacity: isPastHalfway ? 0 : 0.4 }}
+        transition={fade}
+        className="absolute inset-x-0 w-full h-auto object-contain"
+      />
+      <motion.img
+        src={imageSrc}
         alt="flare"
-        style={{ transformOrigin: "center center" }}
-        animate={{
-          mixBlendMode: isPastHalfway ? "screen" : "darken",
-          opacity: isPastHalfway ? 0.7 : 0.4,
-          filter: isPastHalfway ? "blur(0px)" : "blur(2px)",
-        }}
+        style={{ mixBlendMode: "screen" }}
+        initial={false}
+        animate={{ opacity: isPastHalfway ? 0.7 : 0 }}
+        transition={fade}
         className="w-full h-auto object-contain"
       />
     </motion.div>
