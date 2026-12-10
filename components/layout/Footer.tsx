@@ -37,7 +37,7 @@ const navLinks = {
       { title: "Brands", href: "/edition/brands" },
       { title: "Core", href: "/edition/core" },
       { title: "Schedule", href: "/edition/schedule" },
-      { title: "2027", href: "/collaborate", type: "button" },
+      // { title: "2027", href: "/collaborate", type: "button" },
     ],
   },
 
@@ -46,10 +46,10 @@ const navLinks = {
     href: "/edition-2027/core",
     img: "/image2.svg",
     items: [
-      { title: "Theme", href: "/edition-2027/theme", disabled: true },
-      { title: "Brands", href: "/edition-2027/brands", disabled: true },
+      // { title: "Theme", href: "/edition-2027/theme", disabled: true },
+      // { title: "Brands", href: "/edition-2027/brands", disabled: true },
       { title: "Core", href: "/edition-2027/core" },
-      { title: "Schedule", href: "/edition-2027/schedule", disabled: true },
+      // { title: "Schedule", href: "/edition-2027/schedule", disabled: true },
     ],
   },
 

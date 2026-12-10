@@ -33,5 +33,5 @@ export const DEFAULT_ELEVATE: ElevatePageContent = {
       "In Bengaluru, Sunrooof (@sunrooof_) unveiled their new Experience Centre - a space where natural sunlight meets intelligent technology. Guests experienced guided walkthroughs of their wellness lighting systems, live demonstrations of Al-integrated innovation, and an evening of meaningful conversations with architects, designers, and industry peers. This evening also marked the beginning of POV Elevate: a new initiative by Design POV that extends our platform beyond the show floor, creating curated, design-led moments for home and lifestyle brands. Because visibility is strongest when it's intentional, and shared with the right room.\nIn association with: @theidealhomeandgarden",
     images: Array.from({ length: 12 }, (_, i) => cdn(`/temp/edition/elevate/${i + 1}.JPG`)),
   },
-  form: { enabled: true, heading: "Elevate" },
+  form: { enabled: true, heading: "Enquiry for Participation" },
 };

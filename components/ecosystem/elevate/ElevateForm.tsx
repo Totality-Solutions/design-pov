@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import SectionHeading from '../../common/SectionHeading';
 import FormInner from '@/components/common/FormInner'; // Importing the shared internal form logic
 
-export default function ElevateForm({ heading = "Elevate" }: { heading?: string }) {
+export default function ElevateForm({ heading = "Enquiry for Participation" }: { heading?: string }) {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
