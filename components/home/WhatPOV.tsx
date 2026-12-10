@@ -46,7 +46,8 @@ function LazyMarqueeVideo({ src, poster }: { src: string; poster?: string }) {
   );
 }
 const WhatPOV = ({ paragraphs, items }: { paragraphs: string[]; items: MarqueeItem[] }) => {
-  const [expandedIndex, setExpandedIndex] = useState(0)
+  // The card under the mouse grows taller; the rest stay short.
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
 
   return (
     <Container>
@@ -71,15 +72,20 @@ const WhatPOV = ({ paragraphs, items }: { paragraphs: string[]; items: MarqueeIt
               <MarqueeFlow
                 items={items}
                 gap={5}
-                speed={200}
+                // Step mode: average glide speed, px/s (one card ≈ 3 s on desktop).
+                speed={120}
                 desktopCount={4}
-                onExpandChange={setExpandedIndex}
+                autoExpand={false}
+                pauseOnHover
+                stepPause={2500}
                 renderItem={(item, index) => {
-                  const isExpanded = index === expandedIndex;
+                  const isExpanded = index === hoveredIndex;
                   const isVideo = item.type === 'video';
                   return (
                     <Link
                       href={item.href || '#'}
+                      onMouseEnter={() => setHoveredIndex(index)}
+                      onMouseLeave={() => setHoveredIndex((h) => (h === index ? null : h))}
                       className="relative block w-full overflow-hidden shadow-xl"
                       style={{
                         aspectRatio: isExpanded ? '6/5' : '10/5',

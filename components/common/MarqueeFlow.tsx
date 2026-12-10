@@ -13,7 +13,18 @@ interface MarqueeFlowProps<T> {
   desktopCount?: number;
   autoExpand?: boolean;
   onExpandChange?: (expandedIndex: number) => void;
+  /** Stop moving while the mouse is over the strip, so a hovered card stays under it. */
+  pauseOnHover?: boolean;
+  /**
+   * Step mode: glide exactly one card along (easing in and out), then rest
+   * this many milliseconds, and repeat. Off (continuous scroll) when omitted.
+   */
+  stepPause?: number;
 }
+
+// Soft start, soft finish, for each one-card glide in step mode (sine is the
+// gentlest of the standard eases: no sudden pull-away or hard brake).
+const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
 export default function MarqueeFlow<T>({
   items,
@@ -26,6 +37,8 @@ export default function MarqueeFlow<T>({
   desktopCount = 4,
   autoExpand = true,
   onExpandChange,
+  pauseOnHover = false,
+  stepPause,
 }: MarqueeFlowProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -37,6 +50,13 @@ export default function MarqueeFlow<T>({
   const speedRef = useRef(speed);
   const lastTsRef = useRef(0);
   const pausedRef = useRef(false);
+  const hoverPausedRef = useRef(false);
+  // Step mode: how far into the current glide we are, and how long is left to rest.
+  const glideTimeRef = useRef(0);
+  const glidedRef = useRef(0);
+  const restLeftRef = useRef(stepPause ?? 0);
+  const stepPauseRef = useRef(stepPause);
+  stepPauseRef.current = stepPause;
   const inViewRef = useRef(true);
   const pageVisibleRef = useRef(true);
   const reduceMotionRef = useRef(false);
@@ -106,6 +126,10 @@ export default function MarqueeFlow<T>({
 
       // Place items side by side starting from x = 0
       xPositions.current = items.map((_, i) => i * (iw + activeGap));
+      // Back on the grid: a step-mode glide starts afresh, after a rest.
+      glideTimeRef.current = 0;
+      glidedRef.current = 0;
+      restLeftRef.current = stepPauseRef.current ?? 0;
 
       // Apply positions and set item 0 as the initial expanded item
       itemRefs.current.forEach((el, i) => {
@@ -138,6 +162,7 @@ export default function MarqueeFlow<T>({
 
       if (
         pausedRef.current ||
+        hoverPausedRef.current ||
         !inViewRef.current ||
         !pageVisibleRef.current ||
         reduceMotionRef.current ||
@@ -146,8 +171,30 @@ export default function MarqueeFlow<T>({
 
       const iw = itemWidthRef.current;
       const g  = gapRef.current;
-      const step = speedRef.current * dt;
+      let step = speedRef.current * dt;
       const n = xPositions.current.length;
+
+      // Step mode: rest, then glide exactly one card width (at `speed` on
+      // average), so the cards always stop lined up.
+      const rest = stepPauseRef.current;
+      if (rest) {
+        if (restLeftRef.current > 0) {
+          restLeftRef.current -= dt * 1000;
+          return;
+        }
+        const slot = iw + g;
+        const duration = slot / speedRef.current;
+        glideTimeRef.current += dt;
+        const t = Math.min(1, glideTimeRef.current / duration);
+        const target = slot * easeInOutSine(t);
+        step = target - glidedRef.current;
+        glidedRef.current = target;
+        if (t >= 1) {
+          glideTimeRef.current = 0;
+          glidedRef.current = 0;
+          restLeftRef.current = rest;
+        }
+      }
 
       // Advance all items
       for (let i = 0; i < n; i++) {
@@ -216,6 +263,9 @@ export default function MarqueeFlow<T>({
       ref={containerRef}
       className="w-full overflow-hidden relative"
       style={{ height: "100%" }}
+      // Mouse only: a tap on a phone shouldn't freeze the strip.
+      onPointerEnter={pauseOnHover ? (e) => { if (e.pointerType === "mouse") hoverPausedRef.current = true; } : undefined}
+      onPointerLeave={pauseOnHover ? () => { hoverPausedRef.current = false; lastTsRef.current = 0; } : undefined}
     >
       {/* Absolute container so items can be individually positioned */}
       <div
