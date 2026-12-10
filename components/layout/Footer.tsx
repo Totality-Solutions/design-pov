@@ -24,6 +24,7 @@ const navLinks = {
       { title: "Circle", href: "/edition/schedule" },
       { title: "Elevate", href: "/ecosystem/elevate" },
       { title: "Objects", href: "/ecosystem/objects" },
+      { title: "Magazine", href: "/magazine" },
     ],
   },
 
@@ -60,7 +61,6 @@ const navLinks = {
       { title: "About", href: "/about" },
       { title: "Home", href: "/" },
       { title: "Collaborate", href: "/collaborate" },
-      { title: "Magazine", href: "/magazine" },
       { title: "Contact", href: "/contact" },
       { title: "FAQs", href: "/faq" },
     ],

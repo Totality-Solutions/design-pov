@@ -20,7 +20,7 @@ export type SubmenuContent = {
 };
 
 // --- Navigation Data ---
-// OPTIMISATION: Items with no submenu content (About, Collaborate, Magazine)
+// OPTIMISATION: Items with no submenu content (About, Collaborate, Gallery)
 // are marked filetype:"none" so the submenu panel is never triggered for them.
 // Only "2026 Edition", "2027 Edition" and "Ecosystem" have submenus — matching the component logic.
 export const NAV_DATA: Record<string, SubmenuContent> = {
@@ -38,6 +38,7 @@ export const NAV_DATA: Record<string, SubmenuContent> = {
       { label: "Circle",  href: "/edition/schedule" },
       { label: "Elevate", href: "/ecosystem/elevate" },
       { label: "Objects", href: "/ecosystem/objects" },
+      { label: "Magazine", href: "/magazine" },
       { label: "Contact", href: "/contact" },
     ],
   },
@@ -81,22 +82,7 @@ export const NAV_DATA: Record<string, SubmenuContent> = {
       { label: "Press Kit",   href: "/collaborate/press" },
     ],
   },
-  Magazine: {
-    mainHref: "/magazine",
-    filetype: "none",
-    col1Title: "Content",
-    col1Links: [
-      { label: "Latest Issue", href: "/magazine/latest" },
-      { label: "Interviews",   href: "/magazine/interviews" },
-      { label: "Archive",      href: "/magazine/archive" },
-    ],
-    col2Title: "Contribute",
-    col2Links: [
-      { label: "Submissions", href: "/magazine/submissions" },
-      { label: "Guidelines",  href: "/magazine/guidelines" },
-      { label: "Work With Us", href: "/magazine/jobs" },
-    ],
-  },
+  // Magazine now sits under Ecosystem (in its submenu above), not in the top bar.
   Gallery: {
     mainHref: "/gallery",
     filetype: "none",
