@@ -12,10 +12,16 @@ function HeroVideo({
   src,
   poster,
   active,
+  loop,
+  onDone,
 }: {
   src: string;
   poster?: string;
   active: boolean;
+  /** Only slide in the hero: play on repeat instead of moving on. */
+  loop: boolean;
+  /** Called when the video has played to the end (or can't play at all). */
+  onDone: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -23,11 +29,18 @@ function HeroVideo({
     const video = videoRef.current;
     if (!video) return;
     if (active) {
-      video.play().catch(() => {});
+      // Each time the slide comes round, play the video from the start.
+      video.currentTime = 0;
+      video.play().catch(() => {
+        // Autoplay refused (e.g. low-power mode): don't get stuck on a still frame.
+        if (!loop) onDone();
+      });
     } else {
       video.pause();
     }
-  }, [active]);
+    // onDone is read fresh from the ended/error handlers; replaying only on activation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, loop]);
 
   return (
     <video
@@ -35,7 +48,9 @@ function HeroVideo({
       src={src}
       poster={poster}
       muted
-      loop
+      loop={loop}
+      onEnded={() => active && onDone()}
+      onError={() => active && !loop && onDone()}
       playsInline
       preload="metadata"
       className="absolute inset-0 w-full h-full object-cover"
@@ -54,11 +69,13 @@ export default function Hero({ slides: SLIDES }: { slides: HeroSlide[] }) {
   const handlePrev = useCallback(() => goTo(index - 1), [goTo, index]);
   const handleNext = useCallback(() => goTo(index + 1), [goTo, index]);
 
+  // Images stay for AUTOPLAY_MS; a video stays until it finishes (onDone below).
+  const activeIsVideo = SLIDES[index]?.type === "video";
   useEffect(() => {
-    if (!hasMultiple) return;
-    const timer = setInterval(() => goTo(index + 1), AUTOPLAY_MS);
-    return () => clearInterval(timer);
-  }, [index, goTo, hasMultiple]);
+    if (!hasMultiple || activeIsVideo) return;
+    const timer = setTimeout(() => goTo(index + 1), AUTOPLAY_MS);
+    return () => clearTimeout(timer);
+  }, [index, goTo, hasMultiple, activeIsVideo]);
 
   if (SLIDES.length === 0) return null;
 
@@ -69,7 +86,13 @@ export default function Hero({ slides: SLIDES }: { slides: HeroSlide[] }) {
           const isActive = i === index;
           const content =
             slide.type === "video" ? (
-              <HeroVideo src={slide.src} poster={slide.poster} active={isActive} />
+              <HeroVideo
+                src={slide.src}
+                poster={slide.poster}
+                active={isActive}
+                loop={!hasMultiple}
+                onDone={handleNext}
+              />
             ) : (
               <Image
                 src={slide.src}
