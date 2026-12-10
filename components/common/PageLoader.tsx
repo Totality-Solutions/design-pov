@@ -298,20 +298,19 @@ export default function PageLoader({ children }: { children: React.ReactNode }) 
                 </div>
               </div>
 
-              {/* Word — direct child of clip wrapper so top:50% = visible center */}
+              {/* Word — fills the clip wrapper and is centred by flex, so it
+                  sits in the exact middle of the O at every moment of the
+                  split. The slide animation runs on the inner span: on the
+                  same element its transform would replace the centring. */}
               {wordIdx >= 0 && (
                 <div
                   key={wordIdx}
                   style={{
                     position: "absolute",
-                    left: GROWN_O / 2,
-                    right: GROWN_O / 2,
-                    top: "50%",
-                    transform: "translateY(-50%)",
+                    inset: 0,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    animation: `wordIn ${TIMINGS[`word-${wordIdx}` as Phase]}ms ease-in-out forwards`,
                     pointerEvents: "none",
                   }}
                 >
@@ -319,10 +318,16 @@ export default function PageLoader({ children }: { children: React.ReactNode }) 
                     style={{
                       color: "white",
                       fontSize: 13,
+                      lineHeight: 1,
                       letterSpacing: 5,
+                      // letter-spacing also adds 5px after the last letter;
+                      // matching it on the left keeps the word optically centred.
+                      paddingLeft: 5,
                       fontWeight: 300,
                       fontFamily: "",
                       whiteSpace: "nowrap",
+                      display: "block",
+                      animation: `wordIn ${TIMINGS[`word-${wordIdx}` as Phase]}ms ease-in-out forwards`,
                     }}
                   >
                     {WORDS[wordIdx]}
