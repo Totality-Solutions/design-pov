@@ -20,6 +20,16 @@ export interface NormalizedBlog {
   detailedContent: ContentBlock[];
 }
 
+/** "POV Blogs" → "pov-blogs": a category as it appears in /magazine/posts?category=… */
+export function categorySlug(category: string): string {
+  return category.trim().toLowerCase().replace(/\s+/g, "-");
+}
+
+/** The "View all" page for a Latest tab: every post for "All", else one category's. */
+export function postsPageHref(category: string): string {
+  return category === "All" ? "/magazine/posts" : `/magazine/posts?category=${categorySlug(category)}`;
+}
+
 // Extracts the numeric folder from a legacy "/temp/magazine/{n}/..." path, e.g. 42.
 function extractMagazineFolderNumber(path?: string | null): number | null {
   const match = path?.match(/\/temp\/magazine\/(\d+)\//);

@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "@/components/common/SmartImage";
-import { FiChevronDown, FiChevronLeft, FiChevronRight, FiGlobe, FiX } from "react-icons/fi";
+import { FiArrowUpRight, FiChevronDown, FiChevronLeft, FiChevronRight, FiGlobe, FiMapPin, FiX } from "react-icons/fi";
 import { FaInstagram } from "react-icons/fa";
 import { formatProjectDate, instagramHandle, projectLocation, type Project, type ProjectGalleryImage } from "@/lib/projects";
 
@@ -60,19 +60,20 @@ export default function ProjectDetail({
   const [officePhotoOpen, setOfficePhotoOpen] = useState(false);
   const [moreSpecs, setMoreSpecs] = useState(false);
   const [specsOpen, setSpecsOpen] = useState(true);
-  const specsListRef = useRef<HTMLDivElement>(null);
+  const specsPanelRef = useRef<HTMLDivElement>(null);
 
-  // "+ More specs" on a scrolling list: glide down to the rows it just revealed.
+  // "+ More specs" in a panel that scrolls (xl): glide down to the rows it just revealed.
   useEffect(() => {
-    const list = specsListRef.current;
-    if (moreSpecs && list && list.scrollHeight > list.clientHeight) {
-      list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+    const panel = specsPanelRef.current;
+    if (moreSpecs && panel && panel.scrollHeight > panel.clientHeight) {
+      panel.scrollTo({ top: panel.scrollHeight, behavior: "smooth" });
     }
   }, [moreSpecs]);
   const [allPhotos, setAllPhotos] = useState(false);
 
   const credit = project.photographer ? `© ${project.photographer}` : "";
   const location = projectLocation(project);
+  const mapUrl = location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}` : null;
   const officeUrl = safeUrl(project.officeUrl);
   const tags = Array.from(new Set([project.category, ...project.tags, project.city, project.country].filter(Boolean)));
 
@@ -160,17 +161,38 @@ export default function ProjectDetail({
       >
       <div className="min-w-0">
 
-      {/* ── Hero: one static image (not clickable) ── */}
+      {/* ── Hero: one image; it opens the project's location on the map ── */}
       {heroImage && (
         <section>
           <div className="relative w-full aspect-[4/3] md:aspect-[16/9] max-h-[82vh] bg-neutral-100 overflow-hidden">
             <Image src={heroImage.src} alt={heroImage.caption || project.title} fill priority sizes="100vw" className="object-cover" />
             {credit && <span className="absolute left-3 bottom-3 text-[11px] text-white/90 drop-shadow pointer-events-none">{credit}</span>}
+            {/* The whole image opens the project's location in Google Maps. */}
+            {mapUrl && (
+              <a
+                href={mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${location}, open in Google Maps`}
+                className="absolute inset-0"
+              />
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-4 text-[13px] text-black/60">
             {project.category && <span className="uppercase tracking-widest text-[11px] text-black">{project.category}</span>}
-            {location && <span>{location}</span>}
+            {mapUrl && (
+              <a
+                href={mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-1.5 text-black hover:text-primary-red transition-colors"
+              >
+                <FiMapPin size={14} aria-hidden className="shrink-0 text-primary-red" />
+                <span className="underline underline-offset-4 decoration-black/20 group-hover:decoration-current">{location}</span>
+                <FiArrowUpRight size={14} aria-hidden className="shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            )}
             {project.publishedOn && <span>{formatProjectDate(project.publishedOn)}</span>}
           </div>
         </section>
@@ -187,8 +209,10 @@ export default function ProjectDetail({
               specsOpen ? "xl:w-60" : "xl:w-0 xl:invisible"
             }`}
           >
-          {/* Fixed width inside, so the rows don't re-wrap while the panel slides. */}
-          <div className="xl:w-60">
+          {/* Fixed width inside, so the rows don't re-wrap while the panel slides. The panel is sticky, so on
+              xl it's capped at the screen's height and scrolls on its own (office, heading and specs together)
+              when it holds more, e.g. after "+ More specs". */}
+          <div ref={specsPanelRef} className="xl:w-60 xl:max-h-[calc(100vh-7.5rem)] xl:overflow-y-auto no-scrollbar">
             {/* ── About this office ── */}
             {project.officeName && (
               <section aria-labelledby="project-office" className="mb-10">
@@ -270,9 +294,7 @@ export default function ProjectDetail({
           >
             {/* invisible when closed: also keeps the hidden rows out of keyboard focus and screen readers */}
             <div className={`overflow-hidden transition-[visibility] duration-300 ${specsOpen ? "visible" : "invisible"}`}>
-              {/* Like the "More projects" sidebar: the heading stays put and the list scrolls on its own when
-                  it's taller than the screen (e.g. after "+ More specs"), since the panel is sticky. */}
-              <div ref={specsListRef} className="xl:max-h-[calc(100vh-9rem)] xl:overflow-y-auto no-scrollbar pb-1">
+              <div className="pb-1">
               <dl>
                 {(moreSpecs ? specs : specs.slice(0, SPECS_VISIBLE)).map(([label, value], i) => (
                   <div key={`${label}-${i}`} className="py-3 border-b border-black/10">

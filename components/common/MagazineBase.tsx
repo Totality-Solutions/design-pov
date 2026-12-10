@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { cdn } from "@/lib/cdn";
 import Image from "@/components/common/SmartImage";
 import type { StaticImageData } from "next/image";
-import { FiChevronLeft, FiX } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 import CTABtn from "../common/CTABtn";
 import { advertisements } from "@/data/magazineData";
 import { NormalizedBlog, normalizeStaticBlog } from "@/lib/blog";
@@ -81,6 +81,24 @@ export default function MagazineBase({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [lightboxImage]);
 
+  // Desktop: the sidebar sticks under the fixed header, one screen tall, and
+  // scrolls on its own when it holds more than fits.
+  const [asideTop, setAsideTop] = useState(0);
+  useEffect(() => {
+    const header = document.querySelector("header");
+    if (!header) return;
+    const measure = () => setAsideTop(header.getBoundingClientRect().height);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(header);
+    return () => ro.disconnect();
+  }, []);
+
+  // Back / Next at the foot of an article: the neighbours in the list order.
+  const activeIndex = sortedBlogs.findIndex((b) => b.id === activeBlog.id);
+  const prevBlog = activeIndex > 0 ? sortedBlogs[activeIndex - 1] : null;
+  const nextBlog = activeIndex >= 0 && activeIndex < sortedBlogs.length - 1 ? sortedBlogs[activeIndex + 1] : null;
+
   const displayBlogs = isInnerPage
     ? sortedBlogs.filter(b => b.id !== activeBlog.id).slice(0, 4)
     : sortedBlogs.slice(0, 3);
@@ -90,6 +108,8 @@ export default function MagazineBase({
     sidebarItems.push(blog);
     if (advertisements[index]) sidebarItems.push(advertisements[index]);
   });
+  // The second item (the first ad) goes to the end of the column.
+  if (sidebarItems.length > 2) sidebarItems.push(...sidebarItems.splice(1, 1));
 
   return (
     <div ref={sectionRef as any} className="grid grid-cols lg:grid-cols-[1fr_320px] gap-10 lg:gap-12 relative bg-white">
@@ -104,7 +124,20 @@ export default function MagazineBase({
 
       {/* LEFT COLUMN: MAIN CONTENT */}
       <div className="flex flex-col h-full  bg-white">
-        
+
+        {/* Stays under the fixed header while the article scrolls. */}
+        {isInnerPage && (
+          <div className="sticky z-20 bg-white py-3 mb-2" style={{ top: asideTop }}>
+            <Link
+              href="/magazine"
+              className="group inline-flex w-fit items-center gap-1 text-xs font-bold uppercase tracking-widest text-black/60 hover:text-primary-red transition-colors"
+            >
+              <FiChevronLeft size={16} className="transition-transform group-hover:-translate-x-0.5" />
+              Back to Magazine
+            </Link>
+          </div>
+        )}
+
         {/* HERO IMAGE SECTION */}
         <button
           type="button"
@@ -197,7 +230,7 @@ export default function MagazineBase({
                         <span className="underline underline-offset-4 decoration-black/20 group-hover:decoration-current">
                           {block.title || block.value}
                         </span>
-                        <span aria-hidden className="shrink-0">↗</span>
+                        <span aria-hidden className="shrink-0">â†—</span>
                       </a>
                     </div>
                   )}
@@ -214,15 +247,43 @@ export default function MagazineBase({
               </>
             )}
           </div>
+
+          {isInnerPage && (prevBlog || nextBlog) && (
+            <nav aria-label="More posts" className="mt-10 pt-8 border-t border-black/10 grid grid-cols-2 gap-6">
+              {prevBlog ? (
+                <Link href={`/magazine/${prevBlog.slug}`} className="group flex flex-col gap-2 min-w-0">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-black/50 group-hover:text-primary-red transition-colors">
+                    <FiChevronLeft size={16} /> Back
+                  </span>
+                  <span className="text-base md:text-lg font-medium text-black leading-snug line-clamp-2 group-hover:underline underline-offset-4">
+                    {prevBlog.title}
+                  </span>
+                </Link>
+              ) : <span />}
+              {nextBlog && (
+                <Link href={`/magazine/${nextBlog.slug}`} className="group flex flex-col items-end text-right gap-2 min-w-0">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-black/50 group-hover:text-primary-red transition-colors">
+                    Next <FiChevronRight size={16} />
+                  </span>
+                  <span className="text-base md:text-lg font-medium text-black leading-snug line-clamp-2 group-hover:underline underline-offset-4">
+                    {nextBlog.title}
+                  </span>
+                </Link>
+              )}
+            </nav>
+          )}
         </div>
       </div>
 
       {/* RIGHT SIDEBAR: UP NEXT */}
-      <aside className={`${isSidebarOpen ? "translate-x-0" : "translate-x-full lg:translate-x-0"} fixed lg:relative top-0 right-0 h-full w-[85%] sm:w-[350px] lg:w-full bg-white lg:bg-transparent z-[100] p-6 transition-transform duration-500 overflow-y-auto`}>
+      <aside
+        style={{ "--aside-top": `${asideTop}px` } as React.CSSProperties}
+        className={`${isSidebarOpen ? "translate-x-0" : "translate-x-full lg:translate-x-0"} fixed lg:sticky top-0 lg:top-[var(--aside-top)] lg:self-start right-0 h-full lg:h-[calc(100vh-var(--aside-top))] w-[85%] sm:w-[350px] lg:w-full bg-white lg:bg-transparent z-[100] p-6 transition-transform duration-500 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+      >
         <div className="flex justify-end mb-6 lg:hidden">
           <button onClick={() => setIsSidebarOpen(false)} className="p-2 bg-neutral-100 rounded-full"><FiX size={24} /></button>
         </div>
-        <div className="flex flex-col gap-10 sticky top-10">
+        <div className="flex flex-col gap-10">
           <h4 className="text-xs font-bold uppercase border-b border-black pb-2 tracking-widest text-black/60">Up Next</h4>
           {sidebarItems.map((item) => (
             item.type === "blog" ? (
