@@ -126,7 +126,7 @@ export const DEFAULT_HOME: HomeContent = {
           "Each space is built in collaboration with leading brands and fabricators, resulting in distinct, immersive experiences that challenge how design is typically presented.",
         ],
         ctaLabel: "Explore",
-        href: "/edition/core",
+        href: "/edition-2027/core",
       },
       {
         label: "CIRCLE",
