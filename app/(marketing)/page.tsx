@@ -90,6 +90,15 @@ export default async function HomePage() {
           <Theme {...home.theme} />
         </DeferredRender>
       )}
+      {home.brands.enabled && (
+        <DeferredRender minHeight="180px">
+          {/* Breathing room between Theme above and Ecosystem below (home only;
+              Edition → Brands uses this component with its own spacing). */}
+          <div className="py-10 md:py-14 lg:py-20">
+            <ClientLogo headingMain={home.brands.headingMain} headingBold={home.brands.headingBold} />
+          </div>
+        </DeferredRender>
+      )}
       {home.ecosystem.enabled && (
         <DeferredRender minHeight="620px">
           <Ecosystem heading={home.ecosystem.heading} items={home.ecosystem.items} />
@@ -115,11 +124,6 @@ export default async function HomePage() {
       {/* <DeferredRender minHeight="220px"> */}
         <ShowDeckCTA />
       {/* </DeferredRender> */}
-      {home.brands.enabled && (
-        <DeferredRender minHeight="180px">
-          <ClientLogo headingMain={home.brands.headingMain} headingBold={home.brands.headingBold} />
-        </DeferredRender>
-      )}
     </>
   );
 }

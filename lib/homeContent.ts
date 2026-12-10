@@ -184,7 +184,7 @@ export const DEFAULT_HOME: HomeContent = {
       { media: [{ src: core("STUDIO ARCHOHM.jpg"), type: "image", name: "Studio Archohm", link: "/edition/core?designer=15" }, { src: core("TALATI & PARTNER.jpg"), type: "image", name: "Talati & Partners", link: "/edition/core?designer=16" }] },
     ],
   },
-  partners: { enabled: true, heading: "POV PARTNERS / SPONSORS" },
+  partners: { enabled: true, heading: "POV PARTNERS" },
   magazine: { enabled: true, heading: "Magazine" },
   brands:   { enabled: true, headingMain: "Brands", headingBold: "2026" },
 };
