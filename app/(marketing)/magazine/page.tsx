@@ -3,7 +3,6 @@ import MagazineHero from "@/components/magazine/MagazineHero";
 import PressSection from "@/components/magazine/PressSection";
 import AprilIssueSection from "@/components/magazine/AprilIssueSection";
 import InterviewsSection from "@/components/magazine/InterviewSection";
-import FeaturedBlogSection from "@/components/magazine/FeaturedBlogSection";
 import MagazineMediaForm from "@/components/magazine/MagazineMediaForm";
 import HomeSponsors from "@/components/home/HomeSponsors";
 import Image from "@/components/common/SmartImage";
@@ -38,19 +37,47 @@ async function getBlogs(): Promise<NormalizedBlog[]> {
   }
 }
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTH_WORD = new RegExp(`\\b(${MONTHS.join("|")})\\b`, "i");
+
+/**
+ * Month of the most recent post, from the blogs' display dates
+ * ("09 October 2026"). Null when no date can be read.
+ */
+function latestPostMonth(blogs: NormalizedBlog[]): string | null {
+  let best: { key: number; month: string } | null = null;
+  for (const b of blogs) {
+    const m = b.date?.match(MONTH_WORD);
+    const year = b.date?.match(/\b(\d{4})\b/);
+    if (!m || !year) continue;
+    const monthIdx = MONTHS.findIndex((x) => x.toLowerCase() === m[1].toLowerCase());
+    const day = Number(b.date.match(/\b(\d{1,2})\b/)?.[1] ?? 1);
+    const key = Number(year[1]) * 10000 + monthIdx * 100 + day;
+    if (!best || key > best.key) best = { key, month: MONTHS[monthIdx] };
+  }
+  return best?.month ?? null;
+}
+
 export default async function MagazinePage() {
   const [allBlogs, page, projects] = await Promise.all([getBlogs(), getPageContent("magazine"), getPublishedProjectCards()]);
   const blogs = allBlogs.length > 0 ? allBlogs : undefined;
   const { hero, issue, interviews, bottomAd } = page;
+
+  // "The May Issue" follows the latest post: the month named in the heading
+  // (from CMS → Magazine or the default) becomes the month of the most recent
+  // post. A heading that names no month is left as it is.
+  const month = latestPostMonth(allBlogs);
+  const issueHeadingBold = month ? issue.headingBold.replace(MONTH_WORD, month) : issue.headingBold;
 
   return (
     <>
       {hero.enabled && <MagazineHero headline={hero.headline} subtext={hero.subtext} />}
       {page.press.enabled && <PressSection allBlogs={blogs} projects={projects} />}
       {issue.enabled && (
-        <AprilIssueSection headingMain={issue.headingMain} headingBold={issue.headingBold} cards={issue.cards} ad={issue.ad} />
+        <AprilIssueSection headingMain={issue.headingMain} headingBold={issueHeadingBold} cards={issue.cards} ad={issue.ad} />
       )}
-      {page.featured.enabled && <FeaturedBlogSection allBlogs={blogs} />}
+      {/* "The Draft" (featured stories) is hidden for now. To bring it back,
+          restore: {page.featured.enabled && <FeaturedBlogSection allBlogs={blogs} />} */}
       {interviews.enabled && (
         <InterviewsSection heading={interviews.heading} rightLabel={interviews.rightLabel} items={interviews.items} />
       )}

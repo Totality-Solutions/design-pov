@@ -25,7 +25,7 @@ export const MAGAZINE_SECTIONS: SectionMeta<MagazineSectionKey>[] = [
   { key: "hero",       label: "Hero",             hint: "Headline and intro line" },
   { key: "press",      label: "Press",            hint: "Posts come from CMS → Blogs" },
   { key: "issue",      label: "Current Issue",    hint: "Issue cards and the side advertisement" },
-  { key: "featured",   label: "Featured Stories", hint: "Posts come from CMS → Blogs" },
+  // { key: "featured",   label: "Featured Stories", hint: "Posts come from CMS → Blogs" },
   { key: "interviews", label: "Interviews",       hint: "YouTube interview cards" },
   { key: "submission", label: "Submission Form",  hint: "“Submit your story” form" },
   { key: "bottomAd",   label: "Bottom Advertisement", hint: "Wide banner ad at the end (desktop only)" },

@@ -10,9 +10,11 @@ import { NormalizedBlog, normalizeStaticBlog } from "@/lib/blog";
 interface CarouselProps {
   filter: string;
   allBlogs?: NormalizedBlog[];
+  /** Told when the "View all" grid opens or closes (the page pins its tabs meanwhile). */
+  onViewAllChange?: (open: boolean) => void;
 }
 
-export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
+export default function BlogsCarousel({ filter, allBlogs, onViewAllChange }: CarouselProps) {
   const router = useRouter();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -23,7 +25,7 @@ export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
     : [...staticBlogs].sort((a, b) => (b.id as number) - (a.id as number)).map(normalizeStaticBlog);
 
   const filteredBlogs = useMemo(() => {
-    return filter === "Magazine"
+    return filter === "All"
       ? [...sourceBlogs]
       : sourceBlogs.filter(item => item.category.toLowerCase() === filter.toLowerCase());
   }, [filter, sourceBlogs]);
@@ -38,12 +40,25 @@ export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
     }
   };
 
-  // Re-check scroll buttons whenever the filter changes or component mounts
+  // "View all": the same posts as a 5 × 2 grid, a page at a time.
+  const [viewAll, setViewAll] = useState(false);
+  const [page, setPage] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Re-check scroll buttons whenever the filter changes, the component mounts,
+  // or the carousel comes back from the grid.
   useEffect(() => {
     updateScrollButtons();
     window.addEventListener("resize", updateScrollButtons);
     return () => window.removeEventListener("resize", updateScrollButtons);
-  }, [filteredBlogs]);
+  }, [filteredBlogs, viewAll]);
+
+  // Report the grid opening / closing; closed again if this carousel goes away
+  // (e.g. the Submit or Project tab replaces it).
+  const onViewAllChangeRef = useRef(onViewAllChange);
+  onViewAllChangeRef.current = onViewAllChange;
+  useEffect(() => { onViewAllChangeRef.current?.(viewAll); }, [viewAll]);
+  useEffect(() => () => onViewAllChangeRef.current?.(false), []);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -57,6 +72,54 @@ export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
       });
     }
   };
+
+  const pageCount = Math.max(1, Math.ceil(filteredBlogs.length / GRID_PAGE_SIZE));
+  // A new tab starts on its first page.
+  useEffect(() => { setPage(0); }, [filter]);
+  const goToPage = (n: number) => {
+    setPage(Math.min(Math.max(n, 0), pageCount - 1));
+    // Bring the top of the grid back into view.
+    const top = sectionRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const toggleViewAll = () => {
+    setViewAll((v) => !v);
+    setPage(0);
+  };
+
+  if (viewAll) {
+    const shown = filteredBlogs.slice(page * GRID_PAGE_SIZE, (page + 1) * GRID_PAGE_SIZE);
+    return (
+      <section ref={sectionRef} className="w-full bg-white py-6 px-6 lg:px-10 scroll-mt-40">
+        {shown.length > 0 ? (
+          // Previous / next sit on the grid's left and right edges, centred
+          // vertically, like the carousel's arrows.
+          <div className="relative">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-10">
+              {shown.map((item) => (
+                <BlogCard key={item.id} item={item} onOpen={() => router.push(`/magazine/${item.slug}`)} />
+              ))}
+            </div>
+            <PageArrows page={page} pageCount={pageCount} onChange={goToPage} placement="sides" />
+          </div>
+        ) : (
+          <div className="w-full py-36 flex flex-col items-center justify-center">
+            <p className="font-['Montserrat'] text-black text-lg">No Articles found in {filter}</p>
+          </div>
+        )}
+
+        {/* Below desktop the grid is one to three columns and very tall, so
+            its middle can be far off screen: the arrows go under it instead. */}
+        {shown.length > 0 && (
+          <PageArrows page={page} pageCount={pageCount} onChange={goToPage} placement="below" />
+        )}
+
+        <div className="mt-10 flex justify-end">
+          <ViewAllLink expanded onClick={toggleViewAll} />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="w-full bg-white py-6 px-6 lg:px-10">
@@ -83,32 +146,13 @@ export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
         >
           {filteredBlogs.length > 0 ? (
             filteredBlogs.map((item) => (
-              <div
+              <BlogCard
                 key={item.id}
-                className="flex-shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] group cursor-pointer"
-                onClick={() => router.push(`/magazine/${item.slug}`)}
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100 mb-4">
-                  <Image
-                    src={item.thumbnail || item.image}
-                    alt={item.title}
-                    fill
-                    className="object-cover object-top transition-transform duration-700 group-hover:scale-110"
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <span className="text-[16px] text-black/60">{item.category}</span>
-                  <h3 className="text-base md:text-[18px] font-medium leading-tight text-black line-clamp-2 group-hover:text-red-600 transition-colors">
-                    {item.title}
-                  </h3>
-                  <div className="flex items-center gap-2 mt-1 text-[11px] font-medium text-black/60 uppercase">
-                    <span>{item.author}</span>
-                    <span className="w-1 h-1 rounded-full bg-black/20" />
-                    <span>{item.date}</span>
-                  </div>
-                </div>
-              </div>
-            )) 
+                item={item}
+                onOpen={() => router.push(`/magazine/${item.slug}`)}
+                className="flex-shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]"
+              />
+            ))
           ) : (
             <div className="w-full py-36 flex flex-col items-center justify-center">
               <p className="font-['Montserrat'] text-black text-lg">No Articles found in {filter}</p>
@@ -128,6 +172,115 @@ export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
           </button>
         )}
       </div>
+
+      {/* More posts than the four on screen: offer the full grid. */}
+      {filteredBlogs.length > 4 && (
+        <div className="mt-6 flex justify-end">
+          <ViewAllLink expanded={false} onClick={toggleViewAll} />
+        </div>
+      )}
     </section>
+  );
+}
+
+// Posts per page in the "View all" grid: 5 across × 2 rows on desktop.
+const GRID_PAGE_SIZE = 10;
+
+function BlogCard({ item, onOpen, className = "" }: { item: NormalizedBlog; onOpen: () => void; className?: string }) {
+  return (
+    <div className={`group cursor-pointer ${className}`} onClick={onOpen}>
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100 mb-4">
+        <Image
+          src={item.thumbnail || item.image}
+          alt={item.title}
+          fill
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover object-top transition-transform duration-700 group-hover:scale-110"
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className="text-[16px] text-black/60">{item.category}</span>
+        <h3 className="text-base md:text-[18px] font-medium leading-tight text-black line-clamp-2 group-hover:text-red-600 transition-colors">
+          {item.title}
+        </h3>
+        <div className="flex items-center gap-2 mt-1 text-[11px] font-medium text-black/60 uppercase">
+          <span>{item.author}</span>
+          <span className="w-1 h-1 rounded-full bg-black/20" />
+          <span>{item.date}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** "View all →" under the carousel; "Show less" under the grid. */
+function ViewAllLink({ expanded, onClick }: { expanded: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={expanded}
+      className="group/va inline-flex items-center gap-2 font-['Montserrat'] text-[15px] font-medium text-black hover:text-primary-red transition-colors cursor-pointer"
+    >
+      <span className="underline underline-offset-4 decoration-black/30 group-hover/va:decoration-current">
+        {expanded ? "Show less" : "View all"}
+      </span>
+      {expanded ? (
+        <FiChevronLeft size={18} aria-hidden />
+      ) : (
+        <FiChevronRight size={18} aria-hidden className="transition-transform group-hover/va:translate-x-0.5" />
+      )}
+    </button>
+  );
+}
+
+/**
+ * Previous / next page arrows on the grid's left and right edges, centred
+ * vertically, in the carousel arrows' style. An arrow with nowhere to go
+ * fades out, as the carousel's do.
+ */
+function PageArrows({
+  page,
+  pageCount,
+  onChange,
+  placement,
+}: {
+  page: number;
+  pageCount: number;
+  onChange: (n: number) => void;
+  /** "sides": on the grid's edges, desktop only. "below": under the grid, below desktop only. */
+  placement: "sides" | "below";
+}) {
+  if (pageCount <= 1) return null;
+  const atStart = page === 0;
+  const atEnd = page === pageCount - 1;
+  const sides = placement === "sides";
+  const square = `${sides ? "absolute top-1/2 -translate-y-1/2 z-10" : ""} w-10 h-10 flex items-center justify-center bg-black text-white transition-all duration-300`;
+  // At either end the arrow fades out on the sides (as the carousel's do), and dims below.
+  const off = sides ? "opacity-0 pointer-events-none" : "opacity-30 cursor-default";
+  return (
+    <nav
+      aria-label={`Posts, page ${page + 1} of ${pageCount}`}
+      className={sides ? "hidden lg:block" : "lg:hidden mt-8 flex items-center justify-center gap-3"}
+    >
+      <button
+        type="button"
+        onClick={() => onChange(page - 1)}
+        disabled={atStart}
+        aria-label="Previous page"
+        className={`${square} ${sides ? "left-[-10px]" : ""} ${atStart ? off : "opacity-100 hover:bg-red-600 cursor-pointer"}`}
+      >
+        <FiChevronLeft size={20} />
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange(page + 1)}
+        disabled={atEnd}
+        aria-label="Next page"
+        className={`${square} ${sides ? "right-[-10px]" : ""} ${atEnd ? off : "opacity-100 hover:bg-red-600 cursor-pointer"}`}
+      >
+        <FiChevronRight size={20} />
+      </button>
+    </nav>
   );
 }
