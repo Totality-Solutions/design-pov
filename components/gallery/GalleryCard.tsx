@@ -378,7 +378,7 @@ function GalleryCard({
             <div className="absolute top-2 left-2 z-10 group/pin">
               <span
                 aria-label="Pinned image"
-                className="w-7 h-7 flex items-center justify-center rounded-full bg-black/70 text-white shadow-sm"
+                className="w-7 h-7 flex items-center justify-center rounded-full bg-primary-red text-white shadow-sm"
               >
                 <Pin className="w-3.5 h-3.5 fill-current" strokeWidth={2} />
               </span>
