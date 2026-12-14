@@ -4,21 +4,42 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { cdn } from "@/lib/cdn";
 import Image from "@/components/common/SmartImage";
 import Link from "next/link";
+import { getImageProps } from "next/image";
 import { usePathname } from "next/navigation";
 import CTABtn from "../common/CTABtn";
 import { Container } from "../common/Container";
 import { NAV_DATA, NAV_LABELS, SUBMENU_LABELS } from "@/app/constants/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 
+// Mega-menu pictures fill about 60% of the menu's width (desktop only).
+// They go through the image optimiser at that size: some originals are huge
+// (the theme banner is ~17 MB), and decoding one of those mid-scroll stalls
+// the page.
+const MENU_IMAGE_SIZES = "(min-width: 1024px) 55vw, 100vw";
+function menuImageProps(src: string, alt: string) {
+  return getImageProps({ src, alt, width: 1600, height: 900, sizes: MENU_IMAGE_SIZES, quality: 75 }).props;
+}
+
+// Warm the cache with the optimised pictures once the page is idle, so a menu
+// opens with its picture ready, without competing with the page's own loading.
 function useDesktopImagePreload() {
   useEffect(() => {
     if (typeof window === "undefined" || window.innerWidth < 1024) return;
-    SUBMENU_LABELS.forEach((label) => {
+    const load = () => SUBMENU_LABELS.forEach((label) => {
       const src = NAV_DATA[label].image;
       if (!src) return;
+      const { srcSet, sizes } = menuImageProps(src, "");
       const img = document.createElement("img");
-      img.src = src;
+      img.sizes = sizes ?? MENU_IMAGE_SIZES;
+      if (srcSet) img.srcset = srcSet;
     });
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(load, { timeout: 4000 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = setTimeout(load, 2500);
+    return () => clearTimeout(t);
   }, []);
 }
 
@@ -268,10 +289,12 @@ export default function Navbar() {
                       className="w-full h-full object-cover opacity-80"
                     />
                   ) : item.filetype === "image" && item.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
                     <img
-                      src={item.image}
-                      alt={label}
-                      loading="eager"
+                      {...menuImageProps(item.image, label)}
+                      width={undefined}
+                      height={undefined}
+                      loading="lazy"
                       decoding="async"
                       className="w-full h-full object-contain"
                     />

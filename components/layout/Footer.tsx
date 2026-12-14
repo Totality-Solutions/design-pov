@@ -409,7 +409,9 @@ const MagneticFollowFlare = ({ index, mouseX, imageSrc, colWidth, baseFlareWidth
         aria-hidden
         style={{ mixBlendMode: "darken", filter: "blur(2px)" }}
         initial={false}
-        animate={{ opacity: isPastHalfway ? 0 : 0.4 }}
+        // Once faded out it's hidden, so the browser stops repainting a
+        // blended, blurred layer nobody can see every time the flare moves.
+        animate={isPastHalfway ? { opacity: 0, transitionEnd: { visibility: "hidden" } } : { opacity: 0.4, visibility: "visible" }}
         transition={fade}
         className="absolute inset-x-0 w-full h-auto object-contain"
       />
@@ -418,7 +420,7 @@ const MagneticFollowFlare = ({ index, mouseX, imageSrc, colWidth, baseFlareWidth
         alt="flare"
         style={{ mixBlendMode: "screen" }}
         initial={false}
-        animate={{ opacity: isPastHalfway ? 0.7 : 0 }}
+        animate={isPastHalfway ? { opacity: 0.7, visibility: "visible" } : { opacity: 0, transitionEnd: { visibility: "hidden" } }}
         transition={fade}
         className="w-full h-auto object-contain"
       />

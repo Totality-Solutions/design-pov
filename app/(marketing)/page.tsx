@@ -13,6 +13,7 @@ import DeferredRender from "@/components/common/DeferredRender";
 import { getPageContent } from "@/lib/pageContentServer";
 import { createServerClient } from "@/lib/supabase/server";
 import { normalizeStudio } from "@/lib/studios";
+import { normalizeDbBlog, type NormalizedBlog } from "@/lib/blog";
 import { CORE_TILE_COUNT, type CoreMedia, type CoreTile } from "@/lib/homeContent";
 import type { StudioItem } from "@/types";
 import type { Metadata } from "next";
@@ -134,8 +135,23 @@ function coreTilesFromStudios(studios: StudioItem[], cmsTiles: CoreTile[]): Core
   return tiles;
 }
 
+/** Published posts for the Magazine section: only the fields it shows, newest first. */
+async function getMagazineBlogs(): Promise<NormalizedBlog[]> {
+  try {
+    const { data } = await createServerClient()
+      .from("blogs")
+      .select("id, title, slug, category, author, date, image, thumbnail, description, subtitle")
+      .eq("status", "published")
+      .order("created_at", { ascending: false });
+    return (data ?? []).map(normalizeDbBlog);
+  } catch (err) {
+    console.error("[Home] Failed to fetch blogs:", err);
+    return [];
+  }
+}
+
 export default async function HomePage() {
-  const [home, coreStudios] = await Promise.all([getPageContent("home"), getCoreStudios()]);
+  const [home, coreStudios, magazineBlogs] = await Promise.all([getPageContent("home"), getCoreStudios(), getMagazineBlogs()]);
   const coreTiles = coreTilesFromStudios(coreStudios, home.coreCollective.tiles);
 
   return (
@@ -190,7 +206,7 @@ export default async function HomePage() {
       )}
       {home.magazine.enabled && (
         <DeferredRender minHeight="620px">
-          <FeaturedStory heading={home.magazine.heading} />
+          <FeaturedStory heading={home.magazine.heading} blogs={magazineBlogs} />
         </DeferredRender>
       )}
       {/* <DeferredRender minHeight="220px"> */}

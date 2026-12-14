@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
 
 export async function GET() {
@@ -21,5 +22,7 @@ export async function POST(req: Request) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // The home page's Magazine section lists published posts.
+  revalidatePath("/");
   return NextResponse.json({ data }, { status: 201 });
 }

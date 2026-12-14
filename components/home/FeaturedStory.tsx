@@ -10,10 +10,14 @@ import SectionHeading from "../common/SectionHeading";
 import Link from "next/link";
 
 // import { Blog, blogs } from "@/data/magazineData";
-import { NormalizedBlog, normalizeDbBlog } from "@/lib/blog";
+import type { NormalizedBlog } from "@/lib/blog";
 
-export default function MarqueeCarousel({ heading }: { heading: string }) {
-  const [blogs, setBlogs] = useState<NormalizedBlog[]>([]);
+// The main picture fills the left column (about 40% of the page on desktop,
+// the full width on phones, below 900px where the layout stacks).
+const HERO_SIZES = "(min-width: 901px) 42vw, 100vw";
+
+/** Published posts, newest first: loaded with the page, so the section is there straight away. */
+export default function MarqueeCarousel({ heading, blogs }: { heading: string; blogs: NormalizedBlog[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -26,20 +30,6 @@ export default function MarqueeCarousel({ heading }: { heading: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
   const autoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    fetch("/api/cms/blogs")
-      .then((r) => r.ok ? r.json() : null)
-      .then((json) => {
-        if (json?.data?.length) {
-          const published = json.data
-            .filter((b: any) => b.status === "published")
-            .map(normalizeDbBlog);
-          setBlogs(published);
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   const reversedBlogs = blogs;
 
@@ -164,6 +154,7 @@ export default function MarqueeCarousel({ heading }: { heading: string }) {
                     alt=""
                     loading="lazy"
                     fill
+                    sizes={HERO_SIZES}
                   />
                 )}
                 <Image
@@ -173,6 +164,7 @@ export default function MarqueeCarousel({ heading }: { heading: string }) {
                   alt={current.title}
                   loading="lazy"
                   fill
+                  sizes={HERO_SIZES}
                 />
               </div>
             </div>
@@ -187,15 +179,26 @@ export default function MarqueeCarousel({ heading }: { heading: string }) {
                   className={`thumb-item${i === activeIndex ? " active" : ""}`}
                   onClick={() => goTo(i)}
                 >
-                  <Image src={s.thumbnail} alt={s.title} fill loading="lazy" />
+                  {/* Thumbs are at most 112px wide: without sizes the browser fetched 1920px images for each. */}
+                  <Image src={s.thumbnail} alt={s.title} fill sizes="112px" loading="lazy" />
                 </div>
               ))}
             </div>
 
             {/* ── RIGHT (Text Panel) ── */}
             <div className="text-panel">
-              <div className="clip">
-                <p key={`desc-${textKey}`} className="text-desc rtl s1">
+              {/* Every story's text sits in the same spot, invisible except the
+                  current one, so the panel is always as tall as the longest
+                  story and the page doesn't jump when the story changes. */}
+              <div className="clip grid">
+                {reversedBlogs.map((b, i) =>
+                  i === activeIndex ? null : (
+                    <p key={`size-desc-${b.id}`} aria-hidden className="text-desc invisible [grid-area:1/1]">
+                      {b.description}
+                    </p>
+                  ),
+                )}
+                <p key={`desc-${textKey}`} className="text-desc rtl s1 [grid-area:1/1]">
                   {current.description}
                 </p>
               </div>
@@ -214,12 +217,21 @@ export default function MarqueeCarousel({ heading }: { heading: string }) {
               </div> */}
 
               <div className="clip">
-                <h2
-                  key={`big-${textKey}`}
-                  className="text-big rtl s4 block"
-                >
-                  {current.title}
-                </h2>
+                <div className="grid">
+                  {reversedBlogs.map((b, i) =>
+                    i === activeIndex ? null : (
+                      <span key={`size-big-${b.id}`} aria-hidden className="text-big block invisible [grid-area:1/1]">
+                        {b.title}
+                      </span>
+                    ),
+                  )}
+                  <h2
+                    key={`big-${textKey}`}
+                    className="text-big rtl s4 block [grid-area:1/1]"
+                  >
+                    {current.title}
+                  </h2>
+                </div>
                   <a
                   href={`/magazine/${current.slug}`}
                   key={`read-${textKey}`}

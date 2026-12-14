@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
 import { resolveS3KeyFromCdnValue, deleteObjectsFromS3 } from "@/lib/s3";
 import { collectBlogImageValues } from "@/lib/blog";
@@ -22,6 +23,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // The home page's Magazine section lists published posts.
+  revalidatePath("/");
   return NextResponse.json({ data });
 }
 
@@ -58,5 +61,6 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { error } = await supabase.from("blogs").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
+  revalidatePath("/");
   return NextResponse.json({ success: true });
 }
