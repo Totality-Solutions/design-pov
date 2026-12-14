@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
 import { normalizeStudio } from "@/lib/studios";
 
@@ -23,5 +24,7 @@ export async function POST(req: Request) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // The home page's Core Collective shows the current edition's studios.
+  revalidatePath("/");
   return NextResponse.json({ data }, { status: 201 });
 }

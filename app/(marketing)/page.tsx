@@ -11,6 +11,10 @@ import HomeSponsors from "@/components/home/HomeSponsors";
 import ShowDeckCTA from "@/components/common/ShowDeckCTA";
 import DeferredRender from "@/components/common/DeferredRender";
 import { getPageContent } from "@/lib/pageContentServer";
+import { createServerClient } from "@/lib/supabase/server";
+import { normalizeStudio } from "@/lib/studios";
+import { CORE_TILE_COUNT, type CoreMedia, type CoreTile } from "@/lib/homeContent";
+import type { StudioItem } from "@/types";
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
 import { ALTERNATE_NAMES, DEFAULT_SHARE_IMAGE, EDITIONS, HOME_TITLE, NEXT_EDITION, pageMetadata, SEARCH_KEYWORDS, SITE_URL } from "@/lib/seo";
@@ -63,8 +67,76 @@ const EVENT_SERIES_SCHEMA = {
 // the fallback refresh interval.
 export const revalidate = 3600;
 
+/** Core Collective shows the studios of this edition (CMS → Studios). */
+const CORE_EDITION = 2027;
+const CORE_PAGE = "/edition-2027/core";
+/** Of the grid's 9 tiles, this one is the large centre tile: it keeps the CMS video. */
+const CENTRE_TILE = 2;
+
+async function getCoreStudios(): Promise<StudioItem[]> {
+  try {
+    const { data } = await createServerClient()
+      .from("studios")
+      .select("*")
+      .eq("active", true)
+      .eq("edition", CORE_EDITION)
+      .order("sort_order", { ascending: true });
+    return (data ?? []).map(normalizeStudio).filter((s) => s.core_image);
+  } catch (err) {
+    console.error("[Home] Failed to fetch Core studios:", err);
+    return [];
+  }
+}
+
+function shuffled<T>(list: T[]): T[] {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/**
+ * The 9-tile grid from the edition's studios (their Core image only). The
+ * studios are paired at random and each pair shares two tiles placed at
+ * random: one shows A then B, the other B then A, and the grid swaps them
+ * at the same moment. So every studio appears on two tiles, and no studio
+ * is ever on screen twice. The centre tile keeps the CMS video. Each tile
+ * links to the studio on the Core page. With fewer than 8 studios the CMS
+ * tiles are used as they are.
+ *
+ * The draw is made when the page is generated: a new random order each time
+ * the home page refreshes (hourly, or when a studio or home section is saved).
+ */
+function coreTilesFromStudios(studios: StudioItem[], cmsTiles: CoreTile[]): CoreTile[] {
+  const studioTiles = CORE_TILE_COUNT - 1;
+  if (studios.length < studioTiles) return cmsTiles;
+
+  const toMedia = (s: StudioItem): CoreMedia => ({
+    src: s.core_image,
+    type: "image",
+    name: s.label,
+    link: `${CORE_PAGE}?designer=${s.id}`,
+  });
+
+  const picked = shuffled(studios).slice(0, studioTiles);
+  const positions = shuffled(Array.from({ length: studioTiles }, (_, i) => i));
+  const tiles: CoreTile[] = new Array(studioTiles);
+  for (let p = 0; p < studioTiles; p += 2) {
+    const [a, b] = [toMedia(picked[p]), toMedia(picked[p + 1])];
+    tiles[positions[p]] = { media: [a, b] };
+    tiles[positions[p + 1]] = { media: [b, a] };
+  }
+
+  const centre = cmsTiles[CENTRE_TILE];
+  if (centre) tiles.splice(CENTRE_TILE, 0, { media: centre.media.map((m) => ({ ...m, link: CORE_PAGE })) });
+  return tiles;
+}
+
 export default async function HomePage() {
-  const home = await getPageContent("home");
+  const [home, coreStudios] = await Promise.all([getPageContent("home"), getCoreStudios()]);
+  const coreTiles = coreTilesFromStudios(coreStudios, home.coreCollective.tiles);
 
   return (
     <>
@@ -108,7 +180,7 @@ export default async function HomePage() {
       
       {home.coreCollective.enabled && (
         <DeferredRender minHeight="680px">
-          <FeaturedDesigners heading={home.coreCollective.heading} tiles={home.coreCollective.tiles} />
+          <FeaturedDesigners heading={home.coreCollective.heading} tiles={coreTiles} />
         </DeferredRender>
       )}
       {home.partners.enabled && (

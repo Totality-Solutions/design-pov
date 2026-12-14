@@ -1,3 +1,12 @@
 {
+  "permissions": {
+    "allow": [
+      "PowerShell(cd C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\897630938737\\\\scratchpad\\\\pw; if \\(-not \\(Test-Path package.json\\)\\) { npm init -y | Out-Null }; npm i playwright-core@1 --no-audit --no-fund 2>&1 | Select-Object -Last 2; Get-ChildItem \"$env:LOCALAPPDATA\\\\ms-playwright\" -Name; node core27.js)",
+      "PowerShell(try { \\(Invoke-WebRequest http://localhost:3000/edition-2027/core -UseBasicParsing -TimeoutSec 120\\).StatusCode } catch { \"ERR: $\\($_.Exception.Message\\)\" }; Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1 OwningProcess)",
+      "PowerShell(cd C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\897630938737\\\\scratchpad\\\\pw; $s = Get-Content core27.js -Raw; $s = $s.Replace\\('console.log\\(imgs.length,', 'console.log\\(page.url\\(\\), await page.title\\(\\), imgs.length,'\\); [IO.File]::WriteAllText\\(\"$PWD\\\\core27.js\", $s\\); node core27.js)",
+      "PowerShell(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -in 3000,3001,3002,3003 } | Select-Object LocalPort, OwningProcess)",
+      "PowerShell(cd C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\897630938737\\\\scratchpad\\\\pw; $s = [IO.File]::ReadAllText\\(\"$PWD\\\\homecore-phone.js\"\\); $s = $s.Replace\\('const found = await page.evaluate\\(async \\(\\) => {', 'await page.waitForTimeout\\(15000\\);' + \"`n\" + '    const found = await page.evaluate\\(async \\(\\) => {'\\).Replace\\('for \\(let t = 0; t < 150; t++\\)', 'for \\(let t = 0; t < 300; t++\\)'\\); [IO.File]::WriteAllText\\(\"$PWD\\\\homecore-phone.js\", $s\\); node homecore-phone.js)"
+    ]
+  },
   "mcpServers": {}
 }

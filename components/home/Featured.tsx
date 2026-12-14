@@ -93,8 +93,10 @@ function DesignerTile({
   isActiveSlide,
   shouldAnimate = true,
   order = 0,
-  /** Mobile: picture chosen by the carousel (shared by every copy of this tile). */
+  /** Picture chosen by the grid (mobile carousel, or a desktop tile that swaps with a partner). */
   shownIndex,
+  /** Desktop: told when the cursor enters / leaves, so the grid can hold this tile's swaps. */
+  onHoverChange,
 }: any) {
   const [ownIndex, setMediaIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -118,8 +120,8 @@ function DesignerTile({
     };
   }, [shouldCycle, count, order]);
 
-  const handleMouseEnter = () => { if (!isMobile) setPaused(true); };
-  const handleMouseLeave = () => { if (!isMobile) setPaused(false); };
+  const handleMouseEnter = () => { if (!isMobile) { setPaused(true); onHoverChange?.(true); } };
+  const handleMouseLeave = () => { if (!isMobile) { setPaused(false); onHoverChange?.(false); } };
 
   const currentMedia = designer.media[mediaIndex];
 
@@ -261,8 +263,59 @@ export default function FeaturedDesigners({ heading, tiles }: { heading: string;
     };
   }, []);
 
+  // Partner tiles: two tiles holding the same two pictures in opposite order
+  // (A then B, and B then A). Swapping them at the same moment means the same
+  // picture is never on screen twice. -1: no partner (the tile cycles alone).
+  const partners = React.useMemo(() => {
+    const key = (m: { src: string; link: string }) => `${m.src}|${m.link}`;
+    return baseSlots.map((t, i) => {
+      if (t.media.length !== 2) return -1;
+      return baseSlots.findIndex(
+        (u, j) => j !== i && u.media.length === 2 && key(u.media[0]) === key(t.media[1]) && key(u.media[1]) === key(t.media[0]),
+      );
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tiles]);
+  const partnersRef = React.useRef(partners);
+  partnersRef.current = partners;
+  const pairs = partners.flatMap((p, i) => (p > i ? [[i, p] as const] : []));
+  const pairsKey = pairs.map((p) => p.join("-")).join(",");
+
+  // Desktop: the grid swaps one pair at a time, spread evenly over the cycle,
+  // so the pictures change softly without ever matching. A hovered tile holds
+  // its pair still.
+  const [deskShown, setDeskShown] = useState<number[]>([]);
+  const hoveredRef = React.useRef(new Set<number>());
+  useEffect(() => {
+    if (isMobile || !isInView || pairs.length === 0) return;
+    const step = CYCLE_MS / pairs.length;
+    let k = 0;
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const tick = () => {
+      const [a, b] = pairs[k % pairs.length];
+      k++;
+      if (hoveredRef.current.has(a) || hoveredRef.current.has(b)) return;
+      setDeskShown((s) => {
+        const c = [...s];
+        const n = (c[a] ?? 0) + 1;
+        c[a] = n;
+        c[b] = n;
+        return c;
+      });
+    };
+    // The first pair changes after a full cycle, then the rest follow.
+    const start = setTimeout(() => { tick(); interval = setInterval(tick, step); }, CYCLE_MS);
+    return () => {
+      clearTimeout(start);
+      if (interval) clearInterval(interval);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobile, isInView, pairsKey]);
+
   // Mobile: which picture each tile shows (by tile, not by copy). A tile moves
-  // on to its next picture once it has slid off screen.
+  // on to its next picture once it has slid off screen, and its partner with
+  // it, unless the partner is the slide on screen: it catches up when it
+  // slides off in turn.
   const [shown, setShown] = useState<number[]>([]);
   const activeRef = React.useRef(activeIndex);
   activeRef.current = activeIndex;
@@ -275,7 +328,10 @@ export default function FeaturedDesigners({ heading, tiles }: { heading: string;
       // Once that slide has moved out of view.
       timers.push(setTimeout(() => setShown((s) => {
         const c = [...s];
-        c[left] = (c[left] ?? 0) + 1;
+        const n = (c[left] ?? 0) + 1;
+        c[left] = n;
+        const partner = partnersRef.current[left];
+        if (partner >= 0 && activeRef.current % baseSlots.length !== partner) c[partner] = n;
         return c;
       }), SLIDE_MS + 100));
     }, 5000);
@@ -339,6 +395,11 @@ export default function FeaturedDesigners({ heading, tiles }: { heading: string;
                   isMobile={false}
                   shouldAnimate={isInView}
                   order={i}
+                  shownIndex={partners[i] >= 0 ? deskShown[i] ?? 0 : undefined}
+                  onHoverChange={(on: boolean) => {
+                    if (on) hoveredRef.current.add(i);
+                    else hoveredRef.current.delete(i);
+                  }}
                 />
               ))}
             </div>
