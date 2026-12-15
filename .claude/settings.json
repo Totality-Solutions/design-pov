@@ -15,7 +15,16 @@
       "PowerShell(cd C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\897630938737\\\\scratchpad\\\\pw; $env:BASE = \"http://localhost:3005\"; node scrollperf.js / desktop | Select-String -Pattern '\"\\(avgMs|over100ms|cls|longTasks|longTaskMs\\)\"|\"ms\"|\"y\"' | Select-Object -First 22)",
       "PowerShell(cd C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\897630938737\\\\scratchpad\\\\pw; $env:BASE = \"http://localhost:3005\"; node profile.js)",
       "PowerShell(cd C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\897630938737\\\\scratchpad\\\\pw; $env:BASE = \"http://localhost:3005\"; node ab.js)",
-      "PowerShell(cd C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\897630938737\\\\scratchpad\\\\pw; $env:BASE = \"http://localhost:3005\"; \"--- desktop\"; node scrollperf.js / desktop | Select-String -Pattern '\"\\(avgMs|over50ms|over100ms|worstMs|cls|longTasks|longTaskMs\\)\"'; \"--- phone\"; node scrollperf.js / phone | Select-String -Pattern '\"\\(avgMs|over50ms|over100ms|worstMs|cls|longTasks|longTaskMs\\)\"|dy=')"
+      "PowerShell(cd C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\897630938737\\\\scratchpad\\\\pw; $env:BASE = \"http://localhost:3005\"; \"--- desktop\"; node scrollperf.js / desktop | Select-String -Pattern '\"\\(avgMs|over50ms|over100ms|worstMs|cls|longTasks|longTaskMs\\)\"'; \"--- phone\"; node scrollperf.js / phone | Select-String -Pattern '\"\\(avgMs|over50ms|over100ms|worstMs|cls|longTasks|longTaskMs\\)\"|dy=')",
+      "PowerShell(foreach \\($p in \"/robots.txt\", \"/llms.txt\", \"/sitemap.xml\"\\) { try { $r = Invoke-WebRequest \"https://www.designpovindia.com$p\" -UseBasicParsing -TimeoutSec 30; \"{0} -> {1}, {2:N0} bytes\" -f $p, $r.StatusCode, $r.RawContentLength } catch { \"{0} -> {1}\" -f $p, $_.Exception.Message } }; \\(Invoke-WebRequest \"https://www.designpovindia.com/robots.txt\" -UseBasicParsing -TimeoutSec 30\\).Content | Select-String \"GPTBot|OAI-SearchBot\")",
+      "Bash(node -e \"console.log\\(require\\('crypto'\\).randomBytes\\(16\\).toString\\('hex'\\)\\)\")",
+      "Bash(curl -s -i http://localhost:3001/indexnow-key.txt)",
+      "Bash(curl -s http://localhost:3001/faq)",
+      "Bash(grep -o \"Who organises Design POV?[^<]\\\\{0,40\\\\}\")",
+      "Bash(curl -s http://localhost:3001/llms.txt)",
+      "PowerShell(npx tsc --noEmit -p . | Select-Object -First 20; \"tsc exit: $LASTEXITCODE\")",
+      "PowerShell(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -ge 3000 -and $_.LocalPort -le 3010 } | Select-Object LocalAddress, LocalPort, OwningProcess)",
+      "PowerShell(npx next dev -p 3001)"
     ]
   },
   "mcpServers": {}

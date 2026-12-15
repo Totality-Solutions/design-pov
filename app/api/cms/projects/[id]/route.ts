@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
+import { pingIndexNow } from "@/lib/indexnow";
 import { resolveS3KeyFromCdnValue, deleteObjectsFromS3 } from "@/lib/s3";
 import { collectProjectImageValues, countProjectImages, MAX_PROJECT_IMAGES, projectSaveError } from "@/lib/projects";
 
@@ -44,6 +45,7 @@ export async function PUT(req: Request, { params }: Params) {
 
   if (error) return NextResponse.json({ error: projectSaveError(error.message) }, { status: 500 });
   revalidate(data?.slug);
+  if (data?.status === "published") pingIndexNow([`/magazine/projects/${data.slug}`, "/magazine/projects"]);
   return NextResponse.json({ data });
 }
 
@@ -53,7 +55,7 @@ export async function DELETE(_req: Request, { params }: Params) {
 
   const { data: project } = await supabase
     .from("projects")
-    .select("slug, cover_image, office_logo, gallery, content")
+    .select("slug, status, cover_image, office_logo, gallery, content")
     .eq("id", id)
     .single();
 
@@ -83,5 +85,6 @@ export async function DELETE(_req: Request, { params }: Params) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   revalidate(project?.slug);
+  if (project?.status === "published") pingIndexNow([`/magazine/projects/${project.slug}`, "/magazine/projects"]);
   return NextResponse.json({ success: true });
 }

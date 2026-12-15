@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
+import { pingIndexNow } from "@/lib/indexnow";
 import { resolveS3KeyFromCdnValue, deleteObjectsFromS3 } from "@/lib/s3";
 import { collectBlogImageValues } from "@/lib/blog";
 
@@ -25,6 +26,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   // The home page's Magazine section lists published posts.
   revalidatePath("/");
+  if (data?.status === "published") pingIndexNow([`/magazine/${data.slug}`, "/magazine"]);
   return NextResponse.json({ data });
 }
 
@@ -34,7 +36,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 
   const { data: blog } = await supabase
     .from("blogs")
-    .select("image, thumbnail, detailed_content")
+    .select("slug, status, image, thumbnail, detailed_content")
     .eq("id", id)
     .single();
 
@@ -62,5 +64,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   revalidatePath("/");
+  // A removed post now 404s — tell search engines to drop it.
+  if (blog?.status === "published") pingIndexNow([`/magazine/${blog.slug}`, "/magazine"]);
   return NextResponse.json({ success: true });
 }

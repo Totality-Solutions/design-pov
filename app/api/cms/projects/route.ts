@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
+import { pingIndexNow } from "@/lib/indexnow";
 import { countProjectImages, MAX_PROJECT_IMAGES, projectSaveError } from "@/lib/projects";
 
 // CMS only (gated by proxy.ts): the public pages read projects server-side.
@@ -30,5 +31,6 @@ export async function POST(req: Request) {
 
   if (error) return NextResponse.json({ error: projectSaveError(error.message) }, { status: 500 });
   revalidatePath("/magazine/projects");
+  if (data?.status === "published") pingIndexNow([`/magazine/projects/${data.slug}`, "/magazine/projects"]);
   return NextResponse.json({ data }, { status: 201 });
 }

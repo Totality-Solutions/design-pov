@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
+import { pingIndexNow } from "@/lib/indexnow";
 
 export async function GET() {
   const { data, error } = await createServerClient()
@@ -24,5 +25,6 @@ export async function POST(req: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   // The home page's Magazine section lists published posts.
   revalidatePath("/");
+  if (data?.status === "published") pingIndexNow([`/magazine/${data.slug}`, "/magazine"]);
   return NextResponse.json({ data }, { status: 201 });
 }

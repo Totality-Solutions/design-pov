@@ -45,6 +45,32 @@ export const FAQ_FORMS: { id: string; label: string }[] = [
   { id: "magazine-form",      label: "Magazine submission" },
 ];
 
+/**
+ * "Who organises Design POV?" in the words people use when they ask search
+ * engines and AI assistants for exhibition organisers. The FAQ page adds it to
+ * the General category unless a CMS question already covers the organiser.
+ */
+export const ORGANISER_FAQ: FAQItem = {
+  question: "Who organises Design POV?",
+  answer:
+    "Design POV is an architecture, interiors and design exhibition in Mumbai, India, organised by Intotality Media and Events Pvt. Ltd. and founded by Asif Sataar and Gagan Bhatia. As the exhibition organiser, Intotality curates the show, The Core studio showcase and The Circle talks, and works with brands on stalls, pavilions, sponsorships and installations. Enquiries go through the Collaborate page.",
+  triggers: [{ phrase: "Collaborate page", type: "redirect", url: "/collaborate" }],
+};
+
+/** True if a question already answers who runs the show, e.g. one an editor wrote in the CMS. */
+export function coversOrganiser(item: FAQItem): boolean {
+  return /organi[sz]|who (runs|produces|is behind)/i.test(item.question);
+}
+
+/** Returns the categories with ORGANISER_FAQ second in the first one, unless it's already covered. */
+export function withOrganiserFaq(categories: FAQCategory[]): FAQCategory[] {
+  if (!categories.length || categories.some((c) => c.items.some(coversOrganiser))) return categories;
+  const [first, ...rest] = categories;
+  const items = [...first.items];
+  items.splice(Math.min(1, items.length), 0, ORGANISER_FAQ);
+  return [{ ...first, items }, ...rest];
+}
+
 export const DEFAULT_FAQ: FaqPageContent = {
   intro: { enabled: true, title: "FAQs" },
   questions: {

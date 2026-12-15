@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
 import { PAGES, isPageKey } from "@/lib/pageRegistry";
+import { pingIndexNow } from "@/lib/indexnow";
 
 // Save / reset one section of a CMS-editable page (see lib/pageRegistry.ts).
 // Auth: /api/cms/* is gated by proxy.ts and this route isn't in its public
@@ -33,6 +34,7 @@ export async function PUT(req: Request, { params }: Params) {
 
   // Pages are statically cached — refresh now rather than waiting.
   target.paths.forEach((p) => revalidatePath(p));
+  pingIndexNow(target.paths);
   return NextResponse.json({ success: true });
 }
 
@@ -49,5 +51,6 @@ export async function DELETE(_req: Request, { params }: Params) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   target.paths.forEach((p) => revalidatePath(p));
+  pingIndexNow(target.paths);
   return NextResponse.json({ success: true });
 }

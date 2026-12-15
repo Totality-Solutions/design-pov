@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
 import { normalizeStudio } from "@/lib/studios";
+import { CORE_PAGES, pingIndexNow } from "@/lib/indexnow";
 
 export async function GET() {
   const { data, error } = await createServerClient()
@@ -26,5 +27,6 @@ export async function POST(req: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   // The home page's Core Collective shows the current edition's studios.
   revalidatePath("/");
+  pingIndexNow(CORE_PAGES);
   return NextResponse.json({ data }, { status: 201 });
 }

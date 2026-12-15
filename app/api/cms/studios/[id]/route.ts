@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
 import { resolveS3KeyFromCdnValue, deleteObjectsFromS3 } from "@/lib/s3";
+import { CORE_PAGES, pingIndexNow } from "@/lib/indexnow";
 
 export async function GET(
   _req: Request,
@@ -35,6 +36,7 @@ export async function PUT(
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   // The home page's Core Collective shows the current edition's studios.
   revalidatePath("/");
+  pingIndexNow(CORE_PAGES);
   return NextResponse.json({ data });
 }
 
@@ -81,5 +83,6 @@ export async function DELETE(
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   revalidatePath("/");
+  pingIndexNow(CORE_PAGES);
   return NextResponse.json({ success: true });
 }

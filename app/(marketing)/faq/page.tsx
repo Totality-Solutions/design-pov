@@ -1,5 +1,6 @@
 import FAQContent from "@/components/faq/FAQContent";
 import JsonLd from "@/components/seo/JsonLd";
+import { withOrganiserFaq } from "@/lib/faqContent";
 import { getPageContent } from "@/lib/pageContentServer";
 import { pageMetadata } from "@/lib/seo";
 
@@ -16,7 +17,7 @@ export const revalidate = 3600;
 
 export default async function FAQPage() {
   const { intro, questions } = await getPageContent("faq");
-  const categories = questions.enabled ? questions.categories : [];
+  const categories = questions.enabled ? withOrganiserFaq(questions.categories) : [];
 
   // Every question and answer as schema.org FAQPage — built from the CMS content, so it updates with it.
   const faqSchema = {
