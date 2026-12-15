@@ -24,7 +24,9 @@
       "Bash(curl -s http://localhost:3001/llms.txt)",
       "PowerShell(npx tsc --noEmit -p . | Select-Object -First 20; \"tsc exit: $LASTEXITCODE\")",
       "PowerShell(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -ge 3000 -and $_.LocalPort -le 3010 } | Select-Object LocalAddress, LocalPort, OwningProcess)",
-      "PowerShell(npx next dev -p 3001)"
+      "PowerShell(npx next dev -p 3001)",
+      "PowerShell(git check-ignore -v lib/indexnow.ts)",
+      "PowerShell(git commit -F \"C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\897630938737\\\\scratchpad\\\\commitmsg.txt\")"
     ]
   },
   "mcpServers": {}
