@@ -6,13 +6,16 @@ import Link from "next/link";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { blogs as staticBlogs } from "@/data/magazineData";
 import { NormalizedBlog, normalizeStaticBlog, postsPageHref } from "@/lib/blog";
+import ProjectCard from "../magazine/projects/ProjectCard";
+import type { Project } from "@/lib/projects";
 
 interface CarouselProps {
   filter: string;
   allBlogs?: NormalizedBlog[];
+  projects?: Project[];
 }
 
-export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
+export default function BlogsCarousel({ filter, allBlogs, projects = [] }: CarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -22,10 +25,22 @@ export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
     : [...staticBlogs].sort((a, b) => (b.id as number) - (a.id as number)).map(normalizeStaticBlog);
 
   const filteredBlogs = useMemo(() => {
-    return filter === "All"
+    return filter === "Recent"
       ? [...sourceBlogs]
       : sourceBlogs.filter(item => item.category.toLowerCase() === filter.toLowerCase());
   }, [filter, sourceBlogs]);
+  const recentItems = useMemo(() => {
+    if (filter !== "Recent") return [];
+    return [
+      ...sourceBlogs.map((blog) => ({ type: "blog" as const, date: blog.date, blog })),
+      ...projects.map((project) => ({ type: "project" as const, date: project.publishedOn, project })),
+    ].sort((a, b) => {
+      const aDate = Date.parse(a.date);
+      const bDate = Date.parse(b.date);
+      return (Number.isNaN(bDate) ? 0 : bDate) - (Number.isNaN(aDate) ? 0 : aDate);
+    });
+  }, [filter, projects, sourceBlogs]);
+  const itemCount = filter === "Recent" ? recentItems.length : filteredBlogs.length;
 
   // Function to calculate if buttons should be enabled/disabled
   const updateScrollButtons = () => {
@@ -42,7 +57,7 @@ export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
     updateScrollButtons();
     window.addEventListener("resize", updateScrollButtons);
     return () => window.removeEventListener("resize", updateScrollButtons);
-  }, [filteredBlogs]);
+  }, [filteredBlogs, projects]);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -62,7 +77,7 @@ export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
       <div className="relative flex items-center w-full group/carousel">
 
         {/* Left Button */}
-        {filteredBlogs.length > 0 && (
+        {itemCount > 0 && (
           <button
             onClick={() => scroll("left")}
             disabled={!canScrollLeft}
@@ -80,14 +95,32 @@ export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
           className="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth w-full"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          {filteredBlogs.length > 0 ? (
-            filteredBlogs.map((item) => (
-              <BlogCard
-                key={item.id}
-                item={item}
-                className="flex-shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]"
-              />
-            ))
+          {itemCount > 0 ? (
+            <>
+              {filter === "Recent"
+                ? recentItems.map((item) =>
+                    item.type === "blog" ? (
+                      <BlogCard
+                        key={`blog-${item.blog.id}`}
+                        item={item.blog}
+                        className="flex-shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]"
+                      />
+                    ) : (
+                      <ProjectCard
+                        key={`project-${item.project.id}`}
+                        project={item.project}
+                        className="flex-shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]"
+                      />
+                    )
+                  )
+                : filteredBlogs.map((item) => (
+                    <BlogCard
+                      key={`blog-${item.id}`}
+                      item={item}
+                      className="flex-shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]"
+                    />
+                  ))}
+            </>
           ) : (
             <div className="w-full py-36 flex flex-col items-center justify-center">
               <p className="font-['Montserrat'] text-black text-lg">No Articles found in {filter}</p>
@@ -96,7 +129,7 @@ export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
         </div>
 
         {/* Right Button */}
-        {filteredBlogs.length > 0 && (
+        {itemCount > 0 && (
           <button
             onClick={() => scroll("right")}
             disabled={!canScrollRight}
@@ -109,7 +142,7 @@ export default function BlogsCarousel({ filter, allBlogs }: CarouselProps) {
       </div>
 
       {/* More posts than the four on screen: "View all" opens the full list on its own page. */}
-      {filteredBlogs.length > 4 && (
+      {itemCount > 4 && (
         <div className="mt-6 flex justify-end">
           <Link
             href={postsPageHref(filter)}

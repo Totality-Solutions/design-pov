@@ -47,7 +47,7 @@ const navLinks = {
     href: "/edition-2027/core",
     img: "/image2.svg",
     items: [
-      // { title: "Theme", href: "/edition-2027/theme", disabled: true },
+      { title: "Theme", href: "/edition-2027/theme" },
       // { title: "Brands", href: "/edition-2027/brands", disabled: true },
       { title: "Core", href: "/edition-2027/core" },
       // { title: "Schedule", href: "/edition-2027/schedule", disabled: true },

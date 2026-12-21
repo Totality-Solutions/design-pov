@@ -27,7 +27,9 @@ export function categorySlug(category: string): string {
 
 /** The "View all" page for a Latest tab: every post for "All", else one category's. */
 export function postsPageHref(category: string): string {
-  return category === "All" ? "/magazine/posts" : `/magazine/posts?category=${categorySlug(category)}`;
+  return category === "All" || category === "Recent"
+    ? "/magazine/posts"
+    : `/magazine/posts?category=${categorySlug(category)}`;
 }
 
 // Extracts the numeric folder from a legacy "/temp/magazine/{n}/..." path, e.g. 42.

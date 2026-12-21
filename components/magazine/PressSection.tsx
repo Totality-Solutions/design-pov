@@ -11,7 +11,7 @@ import type { Project } from "@/lib/projects";
 
 export default function PressSection({ allBlogs, projects = [] }: { allBlogs?: NormalizedBlog[]; projects?: Project[] }) {
   const [isHovered, setIsHovered] = useState(false);
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState("Recent");
 
   return (
     <div
@@ -34,6 +34,8 @@ export default function PressSection({ allBlogs, projects = [] }: { allBlogs?: N
           <SubmissionForm />
         ) : activeCategory === "Project" ? (
           <ProjectsCarousel projects={projects} />
+        ) : activeCategory === "Recent" ? (
+          <BlogsCarousel filter={activeCategory} allBlogs={allBlogs} projects={projects} />
         ) : (
           <BlogsCarousel filter={activeCategory} allBlogs={allBlogs} />
         )}

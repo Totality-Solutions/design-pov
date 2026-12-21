@@ -60,7 +60,7 @@ export const NAV_DATA: Record<string, SubmenuContent> = {
     image: cdn("/temp/ecosystem/icons/core.png"),
     filetype: "image",
     col1Links: [
-      // { label: "Theme",    href: "/edition-2027/theme",    disabled: true },
+      { label: "Theme",    href: "/edition-2027/theme" },
       // { label: "Brands",   href: "/edition-2027/brands",   disabled: true },
       { label: "Core",     href: "/edition-2027/core" },
       // { label: "Schedule", href: "/edition-2027/schedule", disabled: true },
