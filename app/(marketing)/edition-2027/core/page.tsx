@@ -13,11 +13,11 @@ import { absoluteUrl, DEFAULT_SHARE_IMAGE, NEXT_EDITION, pageMetadata, SITE_URL 
 export const metadata = pageMetadata({
   title: "The Core 2027 — Design POV 2027, Mumbai",
   description:
-    "Design POV 2027 runs 2–4 May 2027 at Jio World Convention Centre, Mumbai. Meet The Core 2027 architecture and design studios, or apply to be part of The Core.",
+    "Design POV 2027 runs 2–4 July 2027 at Jio World Convention Centre, Mumbai. Meet The Core 2027 architecture and design studios, or apply to be part of The Core.",
   path: "/edition-2027/core",
   keywords: [
-    "Design POV 2027", "Design POV dates", "Design POV May 2027", "The Core Design POV", "apply Design POV",
-    "architecture studios exhibition Mumbai", "design show Mumbai 2027", "Jio World Convention Centre May 2027",
+    "Design POV 2027", "Design POV dates", "Design POV July 2027", "The Core Design POV", "apply Design POV",
+    "architecture studios exhibition Mumbai", "design show Mumbai 2027", "Jio World Convention Centre July 2027",
   ],
 });
 
