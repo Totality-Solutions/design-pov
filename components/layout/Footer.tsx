@@ -6,6 +6,7 @@ import {
   motion,
   useAnimationFrame,
   useMotionValue,
+  useSpring,
   useTransform,
 } from "framer-motion";
 import { ArrowUpRight, MapPin } from "lucide-react";
@@ -76,6 +77,18 @@ const Footer = () => {
   const [isPastHalfway, setIsPastHalfway] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [elementWidth, setElementWidth] = useState(1600);
+  const colorProgress = useMotionValue(0);
+  const smoothColorProgress = useSpring(colorProgress, {
+    stiffness: 140,
+    damping: 24,
+    mass: 0.7,
+  });
+  const footerBackground = useTransform(
+    smoothColorProgress,
+    [0, 1],
+    ["#ffffff", "#000000"],
+    { clamp: true }
+  );
 
   const [currentColWidth, setCurrentColWidth] = useState(260);
   const [baseFlareWidth, setBaseFlareWidth] = useState(1017);
@@ -131,7 +144,9 @@ const Footer = () => {
     const rect = containerRef.current.getBoundingClientRect();
     const currentX = e.clientX - rect.left;
     mouseX.set(currentX);
-    setIsPastHalfway(currentX > rect.width / 2);
+    const pastHalfway = currentX > rect.width / 2;
+    colorProgress.set(pastHalfway ? 1 : 0);
+    setIsPastHalfway(pastHalfway);
   };
 
   return (
@@ -139,15 +154,9 @@ const Footer = () => {
       <motion.footer
         ref={containerRef}
         onMouseMove={handleMouseMove}
-        animate={{
-          backgroundColor: isPastHalfway ? "#000000" : "#ffffff",
-        }}
-        transition={{
-          duration: 0.5,
-          ease: [0.22, 1, 0.36, 1],
-        }}
         className="relative overflow-hidden w-full flex items-center"
         style={{
+          backgroundColor: footerBackground,
           minHeight: "600px",
           isolation: "isolate",
         }}
