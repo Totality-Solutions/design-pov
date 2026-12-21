@@ -189,7 +189,7 @@ const Footer = () => {
 
         {/* MAIN CONTENT */}
         <div
-          className="relative z-20 w-full lg:py-12 py-4 h-full flex flex-col justify-between mix-blend-difference "
+          className="relative z-20 w-full lg:py-12 py-4 h-full flex flex-col justify-between gap-5 lg:gap-10 mix-blend-difference"
           style={{
             paddingLeft: "var(--footer-px)",
           }}
