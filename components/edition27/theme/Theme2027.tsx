@@ -207,7 +207,8 @@ const InfiniteColumn = memo(function InfiniteColumn({
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientHeight : 1;
-      input(e.deltaY * unit);
+      const delta = e.deltaY * unit;
+      input(delta);
     };
     const touchEl = touchRef?.current ?? viewport;
     let touchX = 0;
@@ -342,42 +343,23 @@ const InfiniteColumn = memo(function InfiniteColumn({
 });
 
 /**
- * The section fills the screen below the fixed header, and the page ends with
- * it, so scrolling stops exactly there and the images take over. Scrolling up
- * still returns to the hero.
+ * The section fills the screen below the fixed header. The middle image
+ * gesture only moves the infinite track; normal page scrolling can reach the
+ * footer.
  */
-function usePageStopsAt(sectionRef: React.RefObject<HTMLElement | null>, query: string) {
+function useHeaderHeight() {
   // The site header turns fixed once the page scrolls; the section sits just
   // below it and fills the rest of the screen.
   const [headerHeight, setHeaderHeight] = useState(0);
 
   useEffect(() => {
-    // Only the section shown at this screen size stops the page.
-    const desktop = window.matchMedia(query);
-    const header = () => document.querySelector("header")?.offsetHeight ?? 0;
-    const measure = () => setHeaderHeight(header());
+    const measure = () => setHeaderHeight(document.querySelector("header")?.offsetHeight ?? 0);
     measure();
     window.addEventListener("resize", measure);
-    // Where the page stops: section top, less the fixed header above it.
-    const sectionTop = () =>
-      (sectionRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY - header();
-
-    // The page ends with the section (the footer is hidden here), so the
-    // browser stops there by itself, smoothly. This is only a safety net for
-    // a page that is taller than that; a few pixels of slack keep it from
-    // fighting the browser's own scrolling.
-    const onScroll = () => {
-      if (!desktop.matches || !sectionRef.current) return;
-      const top = sectionTop();
-      if (window.scrollY > top + 4) window.scrollTo({ top });
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("resize", measure);
-      window.removeEventListener("scroll", onScroll);
     };
-  }, [sectionRef, query]);
+  }, []);
 
   return headerHeight;
 }
@@ -388,7 +370,7 @@ function PinnedVisuals() {
   const sectionRef = useRef<HTMLElement>(null);
   const arrowRef = useRef<HTMLSpanElement>(null);
   const liveRef = useRef<HTMLDivElement>(null);
-  const headerHeight = usePageStopsAt(sectionRef, "(min-width: 1024px)");
+  const headerHeight = useHeaderHeight();
 
   // The right-hand paragraphs end on the same line as the left intro text:
   // their box is cut at that line and scrolls if the text is longer.
@@ -488,7 +470,7 @@ function MobileVisuals() {
   const v = VISUALS[active];
   const sectionRef = useRef<HTMLElement>(null);
   const arrowRef = useRef<HTMLSpanElement>(null);
-  const headerHeight = usePageStopsAt(sectionRef, "(max-width: 1023.98px)");
+  const headerHeight = useHeaderHeight();
   // In place once its top has reached the bottom of the fixed header.
   const pinGap = useCallback(() => {
     const top = sectionRef.current?.getBoundingClientRect().top ?? 0;
@@ -546,9 +528,6 @@ function MobileVisuals() {
 export default function Theme2027() {
   return (
     <main className="bg-white" data-theme-2027>
-      {/* The pinned section is the end of this page: no footer after it, so
-          scrolling stops there naturally instead of being pulled back. */}
-      <style>{`main:has([data-theme-2027]) ~ * { display: none; }`}</style>
       <Hero />
       <PinnedVisuals />
       <MobileVisuals />
