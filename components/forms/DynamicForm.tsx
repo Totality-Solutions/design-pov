@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "@/components/common/SmartImage";
 import CTABtn from "@/components/common/CTABtn";
 import { HONEYPOT_FIELD, STARTED_AT_FIELD } from "@/lib/formGuard";
-import type { CustomFormDefinition, CustomFormField } from "@/lib/customForms";
+import { isOtherOption, OTHER_SUFFIX, type CustomFormDefinition, type CustomFormField } from "@/lib/customForms";
 
 const POV_LOGO = "https://d1qlyda1dsr5ui.cloudfront.net/designpovindia.com/logo/Logo.svg";
 const PARTNER_LOGO = "https://d1qlyda1dsr5ui.cloudfront.net/designpovindia.com/temp/edition/brands/1.png";
@@ -22,7 +22,7 @@ const placeholders: Partial<Record<CustomFormField["type"], string>> = {
   tel: "+91 XXXXX XXXXX",
 };
 
-function FieldControl({
+function OtherInput({
   field,
   value,
   onChange,
@@ -31,6 +31,36 @@ function FieldControl({
   value: string;
   onChange: (value: string) => void;
 }) {
+  return (
+    <input
+      type="text"
+      id={`${field.id}${OTHER_SUFFIX}`}
+      name={`${field.id}${OTHER_SUFFIX}`}
+      required
+      autoFocus
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder="Please specify"
+      aria-label={`${field.label}: please specify`}
+      className={`${inputClass} mt-2 max-w-md`}
+    />
+  );
+}
+
+function FieldControl({
+  field,
+  value,
+  onChange,
+  otherValue,
+  onOtherChange,
+}: {
+  field: CustomFormField;
+  value: string;
+  onChange: (value: string) => void;
+  otherValue: string;
+  onOtherChange: (value: string) => void;
+}) {
+  const showOther = (field.type === "select" || field.type === "radio") && isOtherOption(value);
   const common = {
     id: field.id,
     name: field.id,
@@ -45,17 +75,20 @@ function FieldControl({
 
   if (field.type === "select") {
     return (
-      <div className="relative">
-        <select {...common} className={`${inputClass} appearance-none pr-8 cursor-pointer ${value ? "" : "text-black/30"}`}>
-          <option value="" disabled>Select</option>
-          {field.options.map((option) => (
-            <option key={option} value={option} className="text-black">{option}</option>
-          ))}
-        </select>
-        <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 text-black/40" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </div>
+      <>
+        <div className="relative">
+          <select {...common} className={`${inputClass} appearance-none pr-8 cursor-pointer ${value ? "" : "text-black/30"}`}>
+            <option value="" disabled>Select</option>
+            {field.options.map((option) => (
+              <option key={option} value={option} className="text-black">{option}</option>
+            ))}
+          </select>
+          <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 text-black/40" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </div>
+        {showOther && <OtherInput field={field} value={otherValue} onChange={onOtherChange} />}
+      </>
     );
   }
 
@@ -84,6 +117,11 @@ function FieldControl({
             </label>
           );
         })}
+        {showOther && (
+          <div className="basis-full">
+            <OtherInput field={field} value={otherValue} onChange={onOtherChange} />
+          </div>
+        )}
       </div>
     );
   }
@@ -227,6 +265,8 @@ export default function DynamicForm({ form }: { form: CustomFormDefinition }) {
                       field={field}
                       value={values[field.id] ?? ""}
                       onChange={(value) => setValues((current) => ({ ...current, [field.id]: value }))}
+                      otherValue={values[`${field.id}${OTHER_SUFFIX}`] ?? ""}
+                      onOtherChange={(value) => setValues((current) => ({ ...current, [`${field.id}${OTHER_SUFFIX}`]: value }))}
                     />
                   </div>
                 ))}

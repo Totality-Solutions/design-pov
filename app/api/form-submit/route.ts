@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { isValidEmail, isValidPhone } from "@/lib/validation";
 import { clientIp, detectBot, isRateLimited } from "@/lib/formGuard";
-import { normalizeCustomForm } from "@/lib/customForms";
+import { isOtherOption, normalizeCustomForm, OTHER_SUFFIX } from "@/lib/customForms";
 
 const text = (value: unknown, max = 5000) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -58,6 +58,14 @@ export async function POST(req: Request) {
       }
       if ((field.type === "select" || field.type === "radio") && value && !field.options.includes(value)) {
         return NextResponse.json({ error: `Please select a valid ${field.label}.` }, { status: 400 });
+      }
+      if ((field.type === "select" || field.type === "radio") && value && isOtherOption(value)) {
+        const other = text(values[`${field.id}${OTHER_SUFFIX}`], 500);
+        if (!other) {
+          return NextResponse.json({ error: `Please specify "${field.label}".` }, { status: 400 });
+        }
+        cleanValues[field.id] = `${value}: ${other}`;
+        continue;
       }
       if (value) cleanValues[field.id] = value;
     }

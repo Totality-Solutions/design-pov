@@ -48,6 +48,12 @@ export type CustomFormSubmission = {
   createdAt: string;
 };
 
+// A choice option named "Other" (e.g. "Other", "Others", "Other (please specify)")
+// asks for a typed answer. The page sends it under `${field.id}${OTHER_SUFFIX}` and
+// the server stores the answer as "Other: <typed text>".
+export const OTHER_SUFFIX = "__other";
+export const isOtherOption = (option: string) => /^others?\b/i.test(option.trim());
+
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
 export function normalizeCustomForm(row: Record<string, unknown>): CustomFormDefinition {
