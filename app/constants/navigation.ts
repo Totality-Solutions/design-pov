@@ -57,7 +57,8 @@ export const NAV_DATA: Record<string, SubmenuContent> = {
   },
   "2027 Edition": {
     mainHref: "/edition-2027/core",
-    image: cdn("/temp/ecosystem/icons/core.png"),
+    // Served from /public, not the CDN.
+    image: "/edition-2027-1.jpeg",
     filetype: "image",
     col1Links: [
       { label: "Theme",    href: "/edition-2027/theme" },

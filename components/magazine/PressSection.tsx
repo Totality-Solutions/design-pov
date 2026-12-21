@@ -35,7 +35,10 @@ export default function PressSection({ allBlogs, projects = [] }: { allBlogs?: N
         ) : activeCategory === "Project" ? (
           <ProjectsCarousel projects={projects} />
         ) : activeCategory === "Recent" ? (
-          <BlogsCarousel filter={activeCategory} allBlogs={allBlogs} projects={projects} />
+          <>
+            <BlogsCarousel filter={activeCategory} allBlogs={allBlogs} />
+            <ProjectsCarousel projects={projects} />
+          </>
         ) : (
           <BlogsCarousel filter={activeCategory} allBlogs={allBlogs} />
         )}
