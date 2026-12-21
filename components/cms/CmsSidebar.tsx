@@ -69,6 +69,12 @@ const groups: NavGroup[] = [
       { href: "/cms/pov-mail",    label: "POV Mail" },
     ],
   },
+  {
+    label: "Forms",
+    links: [
+      { href: "/cms/forms", label: "Custom Forms" },
+    ],
+  },
 ];
 
 /** Exact match, or a child route (e.g. /cms/blogs/123/edit) — but never a sibling that only shares a prefix. */
