@@ -94,12 +94,12 @@ function FieldControl({
 
   if (field.type === "radio") {
     return (
-      <div className="flex flex-wrap gap-x-8 gap-y-3 pt-1">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1 md:flex md:flex-wrap md:gap-x-8 md:gap-y-3 pt-1">
         {field.options.map((option) => {
           const selected = value === option;
           return (
-            <label key={option} className="flex items-center py-2 gap-3 cursor-pointer">
-              <span className="relative flex items-center justify-center">
+            <label key={option} className="flex items-start md:items-center py-2 gap-2.5 md:gap-3 cursor-pointer min-w-0">
+              <span className="relative flex items-center justify-center shrink-0">
                 <input
                   type="radio"
                   name={field.id}
@@ -111,14 +111,14 @@ function FieldControl({
                 />
                 <span className="absolute w-2.5 h-2.5 bg-primary-blue rounded-full scale-0 peer-checked:scale-100 transition-transform pointer-events-none" />
               </span>
-              <span className={`text-[15px] transition-colors ${selected ? "text-primary-blue font-semibold" : "text-black/40"}`}>
+              <span className={`text-[14px] md:text-[15px] leading-5 transition-colors ${selected ? "text-primary-blue font-semibold" : "text-black/40"}`}>
                 {option}
               </span>
             </label>
           );
         })}
         {showOther && (
-          <div className="basis-full">
+          <div className="col-span-2 md:basis-full">
             <OtherInput field={field} value={otherValue} onChange={onOtherChange} />
           </div>
         )}
@@ -188,9 +188,9 @@ export default function DynamicForm({ form }: { form: CustomFormDefinition }) {
   return (
     <main className="min-h-[100svh] w-full bg-white font-display text-black overflow-x-hidden">
         <section className="px-6 md:px-10 pb-20 md:pb-28">
-          <div className="flex flex-col lg:flex-row lg:justify-between gap-10 lg:gap-16 pt-10 lg:pt-16">
-            {/* Left: intro */}
-            <div className="w-full lg:w-1/3 self-start text-center flex flex-col items-center lg:sticky lg:top-16 lg:min-h-[calc(100svh-8rem)] lg:justify-center">
+          <div className="flex flex-col lg:flex-row lg:justify-between gap-10 lg:gap-16 lg:pt-16">
+            {/* Left: intro. A grey band across the top on mobile/tablet; a plain sticky column on desktop. */}
+            <div className="-mx-6 md:-mx-10 px-6 md:px-10 py-8 md:py-12 bg-[#DEDEDE]/30 lg:bg-transparent lg:mx-0 lg:px-0 lg:py-0 lg:w-1/3 self-stretch lg:self-start text-center flex flex-col items-center lg:sticky lg:top-16 lg:min-h-[calc(100svh-8rem)] lg:justify-center">
               {/* Logos, stacked */}
               <div className="flex flex-row lg:flex-col items-center justify-center text-center gap-4 sm:gap-6 lg:gap-4">
                 <Link href="/" aria-label="Design POV home" className="transition-opacity hover:opacity-60">
@@ -215,12 +215,12 @@ export default function DynamicForm({ form }: { form: CustomFormDefinition }) {
 
               {!submitted && (
                 <>
-                  <span aria-hidden className="block w-full h-px bg-black/10 my-8 md:my-10" />
+                  <span aria-hidden className="block w-12 lg:w-full h-px bg-black/20 lg:bg-black/10 my-6 md:my-8 lg:my-10" />
 
-                  <h1 className="text-[24px] md:text-[32px] lg:text-[36px] font-semibold leading-[1.2] text-[#010101]">
+                  <h1 className="text-[26px] md:text-[32px] lg:text-[36px] font-semibold leading-[1.2] text-[#010101]">
                     {form.description || "Registration Form"}
                   </h1>
-                  <p className="mt-3 text-sm text-black/50 leading-relaxed">
+                  <p className="mt-2 md:mt-3 text-[13px] md:text-sm text-black/50 leading-relaxed">
                     Fields marked <span className="text-primary-red">*</span> are required.
                   </p>
                 </>
@@ -229,7 +229,7 @@ export default function DynamicForm({ form }: { form: CustomFormDefinition }) {
 
             {/* Right: thank-you or form */}
             {submitted ? (
-              <div className="w-full lg:max-w-[680px] flex flex-col items-center lg:items-start text-center lg:text-left gap-6 lg:min-h-[calc(100svh-8rem)] lg:justify-center lg:sticky lg:top-16 self-start">
+              <div className="w-full lg:max-w-[680px] flex flex-col items-center lg:items-start text-center lg:text-left gap-5 md:gap-6 py-6 lg:py-0 lg:min-h-[calc(100svh-8rem)] lg:justify-center lg:sticky lg:top-16 self-start">
                 <h2 className="text-[28px] md:text-[40px] font-semibold leading-[1.15] text-[#010101]">Thank you.</h2>
                 {form.confirmationMessage && (
                   <p className="text-[15px] md:text-base text-black/60 leading-relaxed max-w-[560px]">{form.confirmationMessage}</p>
@@ -254,7 +254,7 @@ export default function DynamicForm({ form }: { form: CustomFormDefinition }) {
               </div>
             ) : (
             <form onSubmit={handleSubmit} className="w-full lg:max-w-[680px] flex flex-col gap-10">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-7 md:gap-y-8">
                 {form.fields.map((field) => (
                   <div key={field.id} className={`flex flex-col gap-2 ${isWide(field) ? "md:col-span-2" : ""}`}>
                     <label htmlFor={field.type === "radio" ? undefined : field.id} className={labelClass}>
