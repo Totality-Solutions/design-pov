@@ -73,6 +73,9 @@ export default function ProjectDetail({
 
   const credit = project.photographer ? `© ${project.photographer}` : "";
   const location = projectLocation(project);
+  const officeImage = project.officeImage || project.officeLogo;
+  const officeImageIsLogo = !project.officeImage && !!project.officeLogo;
+  const officeInitial = project.officeName.trim().charAt(0).toUpperCase();
   const mapUrl = location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}` : null;
   const officeUrl = safeUrl(project.officeUrl);
   const tags = Array.from(new Set([project.category, ...project.tags, project.city, project.country].filter(Boolean)));
@@ -218,7 +221,7 @@ export default function ProjectDetail({
               <section aria-labelledby="project-office" className="mb-10">
                 <h2 id="project-office" className={PANEL_HEADING}>About this office</h2>
                 <div className="flex items-center gap-4 pt-4">
-                  {project.officeLogo && (
+                  {officeImage ? (
                     // Portrait frame anchored to the top, so a photo of the architects keeps their faces in view.
                     <button
                       type="button"
@@ -226,8 +229,21 @@ export default function ProjectDetail({
                       className="group relative w-20 aspect-[3/4] shrink-0 bg-neutral-100 overflow-hidden cursor-zoom-in"
                       aria-label={`View ${project.officeName} photo`}
                     >
-                      <Image src={project.officeLogo} alt={project.officeName} fill sizes="200px" className="object-cover object-top transition-transform duration-500 group-hover:scale-105" />
+                      <Image
+                        src={officeImage}
+                        alt={project.officeName}
+                        fill
+                        sizes="200px"
+                        className={`${officeImageIsLogo ? "object-contain" : "object-cover object-top"} transition-transform duration-500 group-hover:scale-105`}
+                      />
                     </button>
+                  ) : (
+                    <div
+                      aria-label={`${project.officeName} placeholder`}
+                      className="w-20 aspect-[3/4] shrink-0 bg-neutral-100 flex items-center justify-center text-4xl font-semibold text-black/40"
+                    >
+                      {officeInitial}
+                    </div>
                   )}
                   <div className="min-w-0">
                     <p className="text-[11px] uppercase tracking-widest text-black/50 mb-1">Office</p>
@@ -394,15 +410,26 @@ export default function ProjectDetail({
           </div>
           <div className="columns-2 xl:columns-3 gap-3 [&>*]:mb-3">
             {galleryShown.map((img, i) => (
-              <button
-                key={img.src}
-                type="button"
-                onClick={() => setViewer(i)}
-                className="relative block w-full break-inside-avoid overflow-hidden bg-neutral-100 cursor-zoom-in group"
-                aria-label={`Open image ${i + 1} of ${viewerImages.length}`}
-              >
-                <Image src={img.src} alt={img.caption || `${project.title} — image ${i + 1}`} width={800} height={600} sizes="(max-width: 768px) 50vw, 33vw" className="w-full h-auto transition-transform duration-700 group-hover:scale-105" />
-              </button>
+              <div key={img.src} className="break-inside-avoid mb-3">
+                <button
+                  type="button"
+                  onClick={() => setViewer(i)}
+                  className="relative block w-full overflow-hidden bg-neutral-100 cursor-zoom-in group"
+                  aria-label={`Open image ${i + 1} of ${viewerImages.length}`}
+                >
+                  <Image src={img.src} alt={img.caption || `${project.title} — image ${i + 1}`} width={800} height={600} sizes="(max-width: 768px) 50vw, 33vw" className="w-full h-auto transition-transform duration-700 group-hover:scale-105" />
+                </button>
+                {img.linkUrl && (
+                  <a
+                    href={img.linkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-block text-[11px] uppercase tracking-widest underline underline-offset-4 hover:text-primary-red transition-colors"
+                  >
+                    {img.linkLabel || "View link"}
+                  </a>
+                )}
+              </div>
             ))}
           </div>
           {viewerImages.length > GALLERY_PREVIEW && (
@@ -413,6 +440,16 @@ export default function ProjectDetail({
             >
               {allPhotos ? "Show less" : `See all ${viewerImages.length} images`}
             </button>
+          )}
+          {project.galleryLinkUrl && (
+            <a
+              href={project.galleryLinkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-block border border-black px-6 py-3 text-[11px] uppercase tracking-widest hover:bg-black hover:text-white transition-colors"
+            >
+              {project.galleryLinkLabel || "View link"}
+            </a>
           )}
         </section>
       )}
@@ -473,7 +510,7 @@ export default function ProjectDetail({
       </div>
 
       {/* ── Office photo lightbox ── */}
-      {officePhotoOpen && project.officeLogo && (
+      {officePhotoOpen && officeImage && (
         <div
           className="fixed inset-0 z-[9991] bg-black/95 flex flex-col"
           role="dialog"
@@ -489,7 +526,13 @@ export default function ProjectDetail({
           </div>
           <div className="relative flex-1 min-h-0 mx-4 md:mx-20 mb-6">
             <div className="absolute inset-0" onClick={(e) => e.stopPropagation()}>
-              <Image src={project.officeLogo} alt={project.officeName} fill sizes="100vw" className="object-contain" />
+              <Image
+                src={officeImage}
+                alt={project.officeName}
+                fill
+                sizes="100vw"
+                className={officeImageIsLogo ? "object-contain" : "object-cover"}
+              />
             </div>
           </div>
         </div>

@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS projects (
   design_team   text,                       -- comma-separated names
   extra_specs   jsonb DEFAULT '[]',         -- [{ label, value }] e.g. Manufacturers, Lead Architects
   cover_image   text,                       -- hero image (full CDN URL)
-  gallery       jsonb DEFAULT '[]',         -- [{ src, caption }] photos + drawings, in order
+  gallery       jsonb DEFAULT '[]',         -- [{ src, caption, linkLabel?, linkUrl? }] photos + drawings
   content       jsonb DEFAULT '[]',         -- [{ type: text|image|heading|quote, value, title?, caption? }]
   text_credit   text DEFAULT 'Text description provided by the architects.',
   office_name   text,                       -- "About this office"
@@ -36,6 +36,14 @@ CREATE INDEX IF NOT EXISTS projects_status_published_idx ON projects (status, pu
 -- Office social links (added later): office_url is the website; Instagram is
 -- stored as a handle or a full link. Safe to re-run.
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS office_instagram text;
+
+-- Office logo and image are stored separately. The image falls back to the
+-- logo on the project page, then to the office-name initial.
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS office_image text;
+
+-- Shared link shown below the full project gallery.
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS gallery_link_label text;
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS gallery_link_url text;
 
 -- RLS on with no public policies: the site reads through server routes with
 -- the service role, and the CMS API is gated by proxy.ts.

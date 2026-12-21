@@ -4,7 +4,12 @@
 import { cdn } from "@/lib/cdn";
 
 export type ProjectSpec = { label: string; value: string };
-export type ProjectGalleryImage = { src: string; caption?: string };
+export type ProjectGalleryImage = {
+  src: string;
+  caption?: string;
+  linkLabel?: string;
+  linkUrl?: string;
+};
 export type ProjectBlock =
   | { type: "text"; value: string; title?: string }
   | { type: "image"; value: string; caption?: string }
@@ -30,10 +35,13 @@ export interface Project {
   textCredit: string;
   officeName: string;
   officeLogo: string;
+  officeImage: string;
   /** The office's website. */
   officeUrl: string;
   /** Full Instagram profile URL (from a handle or a link), or "". */
   officeInstagram: string;
+  galleryLinkLabel: string;
+  galleryLinkUrl: string;
   tags: string[];
   publishedOn: string;
 }
@@ -77,8 +85,11 @@ export function normalizeProject(row: Record<string, any>): Project {
     textCredit: row.text_credit ?? "",
     officeName: row.office_name || row.architects || "",
     officeLogo: row.office_logo ? img(row.office_logo) : "",
+    officeImage: row.office_image ? img(row.office_image) : "",
     officeUrl: row.office_url ?? "",
     officeInstagram: instagramUrl(row.office_instagram ?? ""),
+    galleryLinkLabel: row.gallery_link_label ?? "",
+    galleryLinkUrl: row.gallery_link_url ?? "",
     tags: arr<string>(row.tags).filter(Boolean),
     publishedOn: row.published_on ?? "",
   };

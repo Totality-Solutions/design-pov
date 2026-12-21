@@ -26,8 +26,11 @@ export type ProjectFormData = {
   content: ProjectBlock[];
   office_name: string;
   office_logo: string;
+  office_image: string;
   office_url: string;
   office_instagram: string;
+  gallery_link_label: string;
+  gallery_link_url: string;
   tags: string[];
 };
 
@@ -51,8 +54,11 @@ export const EMPTY_PROJECT: ProjectFormData = {
   content: [{ type: "text", value: "" }],
   office_name: "",
   office_logo: "",
+  office_image: "",
   office_url: "",
   office_instagram: "",
+  gallery_link_label: "",
+  gallery_link_url: "",
   tags: [],
 };
 

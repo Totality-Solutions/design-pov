@@ -268,6 +268,22 @@ export default function ProjectForm({ initialData, projectId }: { initialData?: 
                       className="border border-black/20 px-2 py-1.5 text-xs outline-none focus:border-black bg-white w-full"
                       placeholder="Caption (optional)"
                     />
+                    <input
+                      value={g.linkLabel ?? ""}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, gallery: f.gallery.map((x, idx) => (idx === i ? { ...x, linkLabel: e.target.value } : x)) }))
+                      }
+                      className="border border-black/20 px-2 py-1.5 text-xs outline-none focus:border-black bg-white w-full"
+                      placeholder="Image link label (optional)"
+                    />
+                    <input
+                      value={g.linkUrl ?? ""}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, gallery: f.gallery.map((x, idx) => (idx === i ? { ...x, linkUrl: e.target.value } : x)) }))
+                      }
+                      className="border border-black/20 px-2 py-1.5 text-xs outline-none focus:border-black bg-white w-full"
+                      placeholder="Image link URL (optional)"
+                    />
                     <div className="flex items-center justify-between text-[10px] uppercase tracking-wider">
                       <div className="flex gap-1">
                         <button type="button" onClick={() => move(-1)} disabled={i === 0} className="px-1.5 text-gray-400 hover:text-black disabled:opacity-20" aria-label="Move earlier">←</button>
@@ -298,6 +314,20 @@ export default function ProjectForm({ initialData, projectId }: { initialData?: 
             })}
           </div>
         )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+          <TextField
+            label="Gallery link label"
+            value={form.gallery_link_label}
+            onChange={(v) => set("gallery_link_label", v)}
+            hint="Optional label shown below all gallery images."
+          />
+          <TextField
+            label="Gallery link URL"
+            value={form.gallery_link_url}
+            onChange={(v) => set("gallery_link_url", v)}
+            hint="Optional shared link shown below all gallery images."
+          />
+        </div>
       </Section>
 
       {/* ── Description ── */}
@@ -368,7 +398,10 @@ export default function ProjectForm({ initialData, projectId }: { initialData?: 
             hint="Leave empty to hide the icon."
           />
         </div>
-        <ImageField label="Logo / photo" value={form.office_logo} onChange={(v) => set("office_logo", v)} folder={folder} />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <ImageField label="Office logo" value={form.office_logo} onChange={(v) => set("office_logo", v)} folder={folder} />
+          <ImageField label="Office image" value={form.office_image} onChange={(v) => set("office_image", v)} folder={folder} />
+        </div>
         <TextField
           label="Tags"
           value={form.tags.join(", ")}
