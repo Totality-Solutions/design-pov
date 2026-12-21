@@ -80,7 +80,7 @@ export const DEFAULT_FAQ: FaqPageContent = {
         category: "General",
         items: [
           { question: "What is Design POV?", answer: "Design POV is a curated platform that brings together architecture, interiors, art, material innovation, and cultural dialogue through immersive spatial experiences and collaborations." },
-          { question: "When and where is Design POV '27 taking place?", answer: "Design POV '27 will take place from 02-04 May 2027 at Jio World Convention Centre. Show timings are from 11am to 8pm on all three days." },
+          { question: "When and where is Design POV '27 taking place?", answer: "Design POV '27 will take place from 02-04 July 2027 at Jio World Convention Centre. Show timings are from 11am to 8pm on all three days." },
           { question: "Who is Design POV for?", answer: "The platform is designed for architects, interior designers, artists, brands, developers, hoteliers, restaurateurs, homeowners, collectors, design students, and anyone interested in how design shapes lived experiences." },
           { question: "Is Design POV only for design professionals?", answer: "Not at all. While the platform is rooted in the design industry, it is equally relevant for homeowners, business owners, hospitality professionals, and culturally curious design enthusiasts." },
           { question: "How can I purchase tickets?", answer: "Tickets can be purchased directly through the website. Multiple pass categories and pricing tiers are available." },

@@ -9,7 +9,7 @@ const DesignPovTicket = () => {
   const eventData = {
     title: 'DESIGN POV Index',
     tagline: '',
-    date: '02 - 03 - 04 May, 2027',
+    date: '02 - 03 - 04 July, 2027',
     location: 'Jio World Convention Centre',
     qrCodeImage: cdn('/qr/ticket-qr.svg'), 
   };
