@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "@/components/common/SmartImage";
-import { FiArrowUpRight, FiChevronDown, FiChevronLeft, FiChevronRight, FiGlobe, FiMapPin, FiX } from "react-icons/fi";
+import { FiArrowUpRight, FiChevronDown, FiChevronLeft, FiChevronRight, FiChevronUp, FiGlobe, FiMapPin, FiX } from "react-icons/fi";
 import { FaInstagram } from "react-icons/fa";
 import { formatProjectDate, instagramHandle, projectLocation, type Project, type ProjectGalleryImage } from "@/lib/projects";
 
@@ -323,9 +323,11 @@ export default function ProjectDetail({
                 <button
                   type="button"
                   onClick={() => setMoreSpecs((v) => !v)}
-                  className="mt-3 text-[11px] uppercase tracking-widest text-black/60 hover:text-primary-red transition-colors"
+                  aria-expanded={moreSpecs}
+                  className="mt-3 inline-flex items-center gap-2 border-b-2 border-primary-red text-primary-red pb-1 text-[11px] uppercase tracking-widest font-semibold hover:border-black hover:text-black transition-colors"
                 >
-                  {moreSpecs ? "− Less specs" : "+ More specs"}
+                  <span>{moreSpecs ? "Less specs" : "More specs"}</span>
+                  {moreSpecs ? <FiChevronUp size={14} aria-hidden /> : <FiChevronDown size={14} aria-hidden />}
                 </button>
               )}
               </div>
