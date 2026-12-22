@@ -5,7 +5,7 @@ import Image from "@/components/common/SmartImage";
 import Link from "next/link";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { blogs as staticBlogs } from "@/data/magazineData";
-import { NormalizedBlog, normalizeStaticBlog, postsPageHref } from "@/lib/blog";
+import { NormalizedBlog, normalizeStaticBlog, parseDisplayDate, postsPageHref } from "@/lib/blog";
 import ProjectCard from "../magazine/projects/ProjectCard";
 import type { Project } from "@/lib/projects";
 
@@ -31,13 +31,15 @@ export default function BlogsCarousel({ filter, allBlogs, projects = [] }: Carou
   }, [filter, sourceBlogs]);
   const recentItems = useMemo(() => {
     if (filter !== "Recent") return [];
+    // Posts and projects in one list, newest first. Items without a readable
+    // date go last, keeping their original order (the sort is stable).
     return [
-      ...sourceBlogs.map((blog) => ({ type: "blog" as const, date: blog.date, blog })),
-      ...projects.map((project) => ({ type: "project" as const, date: project.publishedOn, project })),
+      ...sourceBlogs.map((blog) => ({ type: "blog" as const, time: parseDisplayDate(blog.date), blog })),
+      ...projects.map((project) => ({ type: "project" as const, time: parseDisplayDate(project.publishedOn), project })),
     ].sort((a, b) => {
-      const aDate = Date.parse(a.date);
-      const bDate = Date.parse(b.date);
-      return (Number.isNaN(bDate) ? 0 : bDate) - (Number.isNaN(aDate) ? 0 : aDate);
+      const aBad = Number.isNaN(a.time), bBad = Number.isNaN(b.time);
+      if (aBad || bBad) return aBad === bBad ? 0 : aBad ? 1 : -1;
+      return b.time - a.time;
     });
   }, [filter, projects, sourceBlogs]);
   const itemCount = filter === "Recent" ? recentItems.length : filteredBlogs.length;

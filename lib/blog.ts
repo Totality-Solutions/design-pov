@@ -20,6 +20,28 @@ export interface NormalizedBlog {
   detailedContent: ContentBlock[];
 }
 
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/**
+ * A date as a timestamp, or NaN if unreadable. Reads ISO dates ("2026-10-09",
+ * project published_on) and the free-text post dates ("09 October 2026",
+ * "October 9, 2026") the same way in every browser — Safari's Date.parse
+ * rejects "09 October 2026".
+ */
+export function parseDisplayDate(text: string): number {
+  const s = text.trim();
+  if (!s) return NaN;
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return Date.parse(s);
+  const dmy = s.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)\.?,?\s+(\d{4})$/i);
+  const mdy = s.match(/^([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/i);
+  const [day, monthName, year] = dmy ? [dmy[1], dmy[2], dmy[3]] : mdy ? [mdy[2], mdy[1], mdy[3]] : [];
+  if (monthName) {
+    const month = MONTHS.indexOf(monthName.slice(0, 3).toLowerCase());
+    if (month >= 0) return Date.UTC(Number(year), month, Number(day));
+  }
+  return Date.parse(s);
+}
+
 /** "POV Blogs" → "pov-blogs": a category as it appears in /magazine/posts?category=… */
 export function categorySlug(category: string): string {
   return category.trim().toLowerCase().replace(/\s+/g, "-");
