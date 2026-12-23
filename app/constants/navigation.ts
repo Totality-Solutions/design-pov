@@ -56,7 +56,7 @@ export const NAV_DATA: Record<string, SubmenuContent> = {
     ],
   },
   "2027 Edition": {
-    mainHref: "/edition-2027/core",
+    mainHref: "/edition-2027/theme",
     // Served from /public, not the CDN.
     image: "/edition-2027-1.jpeg",
     filetype: "image",

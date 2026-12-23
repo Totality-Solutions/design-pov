@@ -44,7 +44,7 @@ const navLinks = {
 
   Edition2027: {
     title: "2027 Edition",
-    href: "/edition-2027/core",
+    href: "/edition-2027/theme",
     img: "/image2.svg",
     items: [
       { title: "Theme", href: "/edition-2027/theme" },
