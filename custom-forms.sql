@@ -21,6 +21,10 @@ CREATE TABLE IF NOT EXISTS custom_form_submissions (
   created_at timestamp with time zone DEFAULT now()
 );
 
+-- Appearance options, set per form in the CMS.
+ALTER TABLE custom_forms ADD COLUMN IF NOT EXISTS dark_mode boolean NOT NULL DEFAULT false;
+ALTER TABLE custom_forms ADD COLUMN IF NOT EXISTS invert_partner_logo boolean NOT NULL DEFAULT false;
+
 CREATE INDEX IF NOT EXISTS custom_forms_status_idx
   ON custom_forms (status, created_at DESC);
 CREATE INDEX IF NOT EXISTS custom_form_submissions_form_idx

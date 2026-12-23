@@ -27,6 +27,10 @@ export type CustomFormDefinition = {
   confirmationMessage: string;
   status: "draft" | "published";
   fields: CustomFormField[];
+  /** Public page on a black background, logos inverted to white. */
+  darkMode: boolean;
+  /** Flip the partner logo's colours (on top of dark mode's own inversion). */
+  invertPartnerLogo: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -38,6 +42,8 @@ export type CustomFormPayload = {
   confirmation_message: string;
   status: "draft" | "published";
   fields: CustomFormField[];
+  dark_mode: boolean;
+  invert_partner_logo: boolean;
 };
 
 export type CustomFormSubmission = {
@@ -65,6 +71,8 @@ export function normalizeCustomForm(row: Record<string, unknown>): CustomFormDef
     confirmationMessage: text(row.confirmation_message),
     status: row.status === "published" ? "published" : "draft",
     fields: normalizeCustomFormFields(row.fields),
+    darkMode: row.dark_mode === true,
+    invertPartnerLogo: row.invert_partner_logo === true,
     createdAt: text(row.created_at),
     updatedAt: text(row.updated_at),
   };
@@ -127,6 +135,8 @@ export function customFormPayloadFromBody(body: unknown): CustomFormPayload | nu
     confirmation_message: text(value.confirmation_message).trim(),
     status,
     fields,
+    dark_mode: value.dark_mode === true,
+    invert_partner_logo: value.invert_partner_logo === true,
   };
 }
 

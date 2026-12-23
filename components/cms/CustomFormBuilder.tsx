@@ -20,6 +20,8 @@ type BuilderForm = {
   confirmation_message: string;
   status: "draft" | "published";
   fields: CustomFormField[];
+  dark_mode: boolean;
+  invert_partner_logo: boolean;
 };
 
 const EMPTY_FORM: BuilderForm = {
@@ -29,7 +31,35 @@ const EMPTY_FORM: BuilderForm = {
   confirmation_message: "",
   status: "draft",
   fields: [],
+  dark_mode: false,
+  invert_partner_logo: false,
 };
+
+function Toggle({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex items-start justify-between gap-4 border border-black/10 bg-[#fafafa] p-4 cursor-pointer">
+      <span>
+        <span className="block text-sm font-medium">{label}</span>
+        <span className="block text-xs text-gray-500 mt-1">{hint}</span>
+      </span>
+      <span className="relative inline-flex shrink-0 items-center mt-0.5">
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+        <span className="w-10 h-5 rounded-full bg-black/15 transition-colors peer-checked:bg-black peer-focus-visible:ring-2 peer-focus-visible:ring-black/30" />
+        <span className="absolute left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+      </span>
+    </label>
+  );
+}
 
 export default function CustomFormBuilder({
   initialData,
@@ -47,6 +77,8 @@ export default function CustomFormBuilder({
     confirmation_message: initialData.confirmationMessage,
     status: initialData.status,
     fields: initialData.fields,
+    dark_mode: initialData.darkMode,
+    invert_partner_logo: initialData.invertPartnerLogo,
   } : EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [slugEdited, setSlugEdited] = useState(!!formId);
@@ -147,6 +179,24 @@ export default function CustomFormBuilder({
           <option value="published">Published</option>
         </select>
       </Field>
+
+      <div>
+        <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-4">Appearance</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <Toggle
+            label="Always dark"
+            hint="Off: the form follows the visitor's device (black logos on light, white logos on dark). On: always dark."
+            checked={form.dark_mode}
+            onChange={(dark_mode) => setForm((current) => ({ ...current, dark_mode }))}
+          />
+          <Toggle
+            label="Invert partner logo"
+            hint="Turn on only if the partner logo file is white. It is then shown black on light and white on dark."
+            checked={form.invert_partner_logo}
+            onChange={(invert_partner_logo) => setForm((current) => ({ ...current, invert_partner_logo }))}
+          />
+        </div>
+      </div>
 
       <div>
         <div className="flex items-center justify-between mb-4">
